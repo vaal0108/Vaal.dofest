@@ -1,11 +1,15 @@
 import os
 import sys
+import io
 import json
 from html import escape as html_escape
 import logging
 import argparse
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 import urllib3
+from urllib.parse import urlparse, parse_qs
 import locale
 import re
 import time
@@ -15,6 +19,18 @@ from zoneinfo import ZoneInfo
 from bs4 import BeautifulSoup
 from google import genai
 from google.genai import types
+
+try:
+    import pdfplumber
+    HAS_PDFPLUMBER = True
+except ImportError:
+    HAS_PDFPLUMBER = False
+
+try:
+    import pypdf
+    HAS_PYPDF = True
+except ImportError:
+    HAS_PYPDF = False
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -73,6 +89,23 @@ HEADERS = {
     'Accept-Language': 'es-MX,es;q=0.9',
 }
 
+_SESSION = requests.Session()
+_SESSION.headers.update(HEADERS)
+try:
+    _RETRY = Retry(total=2, backoff_factor=1, status_forcelist=(502, 503, 504),
+                   allowed_methods=("GET",), raise_on_status=False)
+except TypeError:
+    _RETRY = Retry(total=2, backoff_factor=1, status_forcelist=(502, 503, 504),
+                   method_whitelist=("GET",), raise_on_status=False)
+_SESSION.mount("http://", HTTPAdapter(max_retries=_RETRY, pool_maxsize=16))
+_SESSION.mount("https://", HTTPAdapter(max_retries=_RETRY, pool_maxsize=16))
+
+_HOSTS_SIN_VERIFICAR = ("dof.gob.mx", "segob.qroo.gob.mx")
+
+def _http_get(url, timeout=25):
+    verify = not any(h in url for h in _HOSTS_SIN_VERIFICAR)
+    return _SESSION.get(url, timeout=timeout, verify=verify)
+
 DOF_PRIMARY_BASE = "https://dof.gob.mx"
 DOF_FALLBACK_BASE = "https://www.dof.gob.mx"
 SECCIONES_GENERICAS = {
@@ -127,10 +160,13 @@ def fetch_dof_portada(fecha_objetivo=None):
             (f"index_111.php?year={hoy.year}&month={hoy.month:02d}&day={hoy.day:02d}&edicion=VES", "Vespertina", hoy_str),
         ])
 
-    # Ayer hábil (Vespertina)
+    # Ayer hábil (Vespertina; y Matutina si aún no existe reporte de ese día hábil)
     dias_restar = 1 if hoy.weekday() not in (0, 6) else (3 if hoy.weekday() == 0 else 2)
     ayer = hoy - timedelta(days=dias_restar)
     ayer_str = f"{ayer.day:02d}/{ayer.month:02d}/{ayer.year}"
+    ayer_rep_path = os.path.join(BASE_DIR, "Resumenes_Semanales", ayer.strftime("%Y-%m"), f"Resumen_DOF_{ayer.strftime('%Y-%m-%d')}.html")
+    if not os.path.exists(ayer_rep_path):
+        url_info.append((f"index_111.php?year={ayer.year}&month={ayer.month:02d}&day={ayer.day:02d}&edicion=MAT", "Matutina", ayer_str))
     url_info.append((f"index_111.php?year={ayer.year}&month={ayer.month:02d}&day={ayer.day:02d}&edicion=VES", "Vespertina", ayer_str))
 
     todas_las_publicaciones = []
@@ -212,6 +248,318 @@ def _parsear_dof(soup, base_url=DOF_PRIMARY_BASE):
     return list({it['url']: it for it in items}.values())
 
 # ==========================================
+# 2B. SCRAPING — PERIÓDICO OFICIAL QUINTANA ROO
+# ==========================================
+_MESES_QROO = {
+    "enero": 1, "febrero": 2, "marzo": 3, "abril": 4,
+    "mayo": 5, "junio": 6, "julio": 7, "agosto": 8,
+    "septiembre": 9, "setiembre": 9, "octubre": 10,
+    "noviembre": 11, "diciembre": 12,
+}
+_POE_PDF_CACHE = {}
+
+
+def _extraer_poe_key(url):
+    """Normaliza una URL del POE (Publicacion.php o descargadocumento.php) a Fecha|Tipo|Numero."""
+    if not url:
+        return ""
+    try:
+        parsed = urlparse(url.strip())
+        qs = {k.lower(): v[0].strip() for k, v in parse_qs(parsed.query).items() if v}
+        if "fecha" in qs and "numero" in qs:
+            return f"{qs.get('fecha', '')}|{qs.get('tipo', '')}|{qs.get('numero', '')}"
+    except Exception:
+        pass
+    return url.strip()
+
+
+def _cargar_poe_procesados(resumenes_dir, excluir_fecha=None):
+    """Carga claves POE ya publicadas en reportes HTML previos o registradas en .poe_procesados.json."""
+    claves = set()
+    archivos = glob.glob(os.path.join(resumenes_dir, "*", "Resumen_DOF_*.html")) + glob.glob(
+        os.path.join(resumenes_dir, "Resumen_DOF_*.html")
+    )
+    for arch in archivos:
+        if excluir_fecha and os.path.basename(arch) == f"Resumen_DOF_{excluir_fecha}.html":
+            continue
+        try:
+            with open(arch, "r", encoding="utf-8") as f:
+                soup = BeautifulSoup(f.read(), "html.parser")
+            for a in soup.find_all("a", href=True):
+                href = a["href"]
+                if "segob.qroo.gob.mx" in href:
+                    k = _extraer_poe_key(href)
+                    if k:
+                        claves.add(k)
+        except Exception:
+            pass
+
+    reg_path = os.path.join(resumenes_dir, ".poe_procesados.json")
+    if os.path.exists(reg_path):
+        try:
+            with open(reg_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            corte = (ahora_mexico() - timedelta(days=30)).isoformat()
+            for k, ts in data.items():
+                if str(ts) >= corte:
+                    claves.add(k)
+        except Exception:
+            pass
+    return claves
+
+
+def _guardar_poe_procesados(resumenes_dir, poe_keys):
+    """Registra claves POE evaluadas en Resumenes_Semanales/.poe_procesados.json."""
+    if not poe_keys:
+        return
+    reg_path = os.path.join(resumenes_dir, ".poe_procesados.json")
+    existing = {}
+    if os.path.exists(reg_path):
+        try:
+            with open(reg_path, "r", encoding="utf-8") as f:
+                existing = json.load(f)
+        except Exception:
+            existing = {}
+
+    ahora = ahora_mexico()
+    ts = ahora.isoformat()
+    for k in poe_keys:
+        if k:
+            existing[k] = ts
+
+    corte = (ahora - timedelta(days=30)).isoformat()
+    existing = {k: v for k, v in existing.items() if str(v) >= corte}
+    try:
+        with open(reg_path, "w", encoding="utf-8") as f:
+            json.dump(existing, f, indent=2, ensure_ascii=False)
+    except Exception as e:
+        logger.warning(f"[POE Q.ROO] No se pudo guardar .poe_procesados.json: {e}")
+
+
+def _leer_portada_qroo(url_portada, tipo_pub, numero):
+    """Lee la portada/índice HTML completa de una edición del POE Q.Roo."""
+    if not url_portada:
+        return f"{tipo_pub} {numero}".strip()
+    try:
+        r = _http_get(url_portada, timeout=20)
+        r.raise_for_status()
+        soup = BeautifulSoup(r.text, 'html.parser')
+        texto = " ".join(soup.get_text(separator=' ', strip=True).split())[:6000]
+        return texto or f"{tipo_pub} {numero}".strip()
+    except Exception as e:
+        logger.debug(f"[POE Q.ROO] Error leyendo portada ({numero}): {e}")
+        return f"{tipo_pub} {numero}".strip()
+
+
+def _coincide_tema(temas, texto):
+    patron = r'\b(?:' + '|'.join(re.escape(t) for t in temas) + r')(?:s|es)?\b'
+    return re.search(patron, texto, re.IGNORECASE) is not None
+
+
+def _filtrar_contenido_qroo(contenido):
+    """Pre-filtro temático rápido sobre el índice/portada del POE Q.Roo."""
+    temas_relevantes = [
+        'decreto', 'reforma', 'acuerdo', 'reglamento', 'ley', 'norma', 'bando',
+        'código', 'codigo', 'ambiental', 'semarnat', 'zofemat', 'zona federal',
+        'inmobiliario', 'desarrollo', 'fraccionamiento', 'urbanístico', 'urbanistico',
+        'laboral', 'trabajo', 'sindicato', 'lft', 'corporativo', 'corporación',
+        'corporacion', 'mercantil', 'turismo', 'hotelería', 'hoteleria', 'hospedaje',
+        'construcción', 'construccion', 'edificación', 'edificacion', 'tributario',
+        'fiscal', 'sat', 'subsidio', 'subsidios', 'estímulo', 'estimulo',
+        'estímulos', 'estimulos', 'trámite', 'tramite', 'trámites', 'tramites',
+        'perito', 'traductor', 'peritaje', 'traducción', 'traduccion', 'electoral',
+        'judicial', 'penal', 'civil', 'constitucional', 'días inhábiles', 'dias inhabiles',
+    ]
+    temas_irrelevantes = [
+        'glp', 'gas licuado', 'petroleo', 'petróleo',
+        'minería', 'mineria', 'pesca', 'ganadería', 'ganaderia',
+        'aviación', 'aviacion', 'telecomunicaciones',
+        'acuerdo bilateral', 'tratado internacional',
+        'cuota compensatoria', 'placa de acero', 'acero en rollo',
+    ]
+    texto_bajo = (contenido or "").lower()
+    if _coincide_tema(temas_irrelevantes, texto_bajo):
+        return False
+    if _coincide_tema(temas_relevantes, texto_bajo):
+        return True
+    return False
+
+
+def _bajar_pdf(url_pdf):
+    if url_pdf not in _POE_PDF_CACHE:
+        r = _http_get(url_pdf, timeout=60)
+        r.raise_for_status()
+        _POE_PDF_CACHE[url_pdf] = r.content
+    return _POE_PDF_CACHE[url_pdf]
+
+
+def _pdf_para_ia(pdf_url, config):
+    """Devuelve bytes del PDF del POE si cumple límite de páginas y tamaño para envío directo a Gemini."""
+    max_pag = int(config.get('ai_classifier', {}).get('poe_max_paginas_ia', 80))
+    try:
+        data = _bajar_pdf(pdf_url)
+        n = len(pypdf.PdfReader(io.BytesIO(data)).pages) if HAS_PYPDF else None
+    except Exception as e:
+        logger.warning(f"[POE Q.ROO] No se pudo preparar el PDF para la IA: {e}")
+        return None
+    if n is not None and n > max_pag:
+        logger.warning(f"[POE Q.ROO] PDF de {n} páginas excede poe_max_paginas_ia={max_pag}; se analiza solo el índice.")
+        return None
+    if len(data) > 18 * 1024 * 1024:
+        logger.warning("[POE Q.ROO] PDF mayor a 18 MB; se analiza solo el índice.")
+        return None
+    return data
+
+
+def _descargar_pdf_qroo(url_pdf, max_paginas=5):
+    """Descarga el PDF del POE y extrae el texto disponible (hasta max_paginas), o None."""
+    if not url_pdf:
+        return None
+    try:
+        data = _bajar_pdf(url_pdf)
+    except Exception as e:
+        logger.debug(f"[POE Q.ROO] Error descargando PDF: {e}")
+        return None
+
+    paginas = []
+    try:
+        if HAS_PDFPLUMBER:
+            with pdfplumber.open(io.BytesIO(data)) as pdf:
+                for page in pdf.pages[:max_paginas]:
+                    paginas.append(page.extract_text() or "")
+        elif HAS_PYPDF:
+            reader = pypdf.PdfReader(io.BytesIO(data))
+            for page in reader.pages[:max_paginas]:
+                paginas.append(page.extract_text() or "")
+        else:
+            return None
+    except Exception as e:
+        logger.debug(f"[POE Q.ROO] Error extrayendo texto del PDF: {e}")
+        return None
+
+    texto = "\n".join(paginas).strip()
+    return texto or None
+
+
+def fetch_periodico_qroo(resumenes_dir, fecha_objetivo=None, max_filas=10):
+    """Extrae ediciones recientes no procesadas de http://po.segob.qroo.gob.mx/sitiopo/."""
+    items = []
+    url_base = "http://po.segob.qroo.gob.mx/sitiopo/"
+    fecha_obj_date = fecha_objetivo.date() if hasattr(fecha_objetivo, "date") else fecha_objetivo
+    excluir_fecha = fecha_obj_date.strftime("%Y-%m-%d") if fecha_obj_date else None
+    ya_procesadas = _cargar_poe_procesados(resumenes_dir, excluir_fecha=excluir_fecha)
+
+    logger.info(f"[POE Q.ROO] Accediendo a portada: {url_base}")
+    try:
+        r = _http_get(url_base, timeout=30)
+        r.raise_for_status()
+        soup = BeautifulSoup(r.text, 'html.parser')
+        tabla = soup.find('table')
+        if not tabla:
+            logger.warning("[POE Q.ROO] No se encontró tabla de periódicos recientes")
+            return []
+
+        filas = tabla.find_all('tr')[1:]
+        for fila in filas[:max_filas]:
+            try:
+                celdas = fila.find_all('td')
+                if len(celdas) < 7:
+                    continue
+
+                dia_txt = celdas[2].get_text(strip=True)
+                mes_txt = celdas[3].get_text(strip=True)
+                anio_txt = celdas[4].get_text(strip=True)
+                tipo_pub = " ".join(celdas[5].get_text(" ", strip=True).split())
+                numero = " ".join(celdas[6].get_text(" ", strip=True).split())
+
+                link_portada = None
+                link_pdf = None
+                for link in fila.find_all('a', href=True):
+                    href = link.get('href', '')
+                    full_href = href if href.startswith('http') else url_base + href.lstrip('/')
+                    if '.pdf' in href.lower() or 'descargadocumento' in href.lower():
+                        link_pdf = full_href
+                    elif 'portada' in href.lower() or 'publicacion' in href.lower() or link_portada is None:
+                        link_portada = full_href
+
+                if not link_portada and not link_pdf:
+                    m_num = re.search(r'\d+', numero)
+                    if m_num:
+                        num = m_num.group()
+                        link_portada = f"{url_base}portada.php?numero={num}"
+                        link_pdf = f"{url_base}periodicos/{num}.pdf"
+
+                if not (link_portada or link_pdf):
+                    continue
+
+                # Determinar fecha real de la edición
+                fecha_pub_dt = None
+                for cand_url in (link_pdf, link_portada):
+                    if cand_url:
+                        m_f = re.search(r'Fecha=(\d{4}-\d{2}-\d{2})', cand_url, re.IGNORECASE)
+                        if m_f:
+                            try:
+                                fecha_pub_dt = datetime.strptime(m_f.group(1), "%Y-%m-%d").date()
+                                break
+                            except Exception:
+                                pass
+                if fecha_pub_dt is None:
+                    try:
+                        mes_num = _MESES_QROO.get(mes_txt.lower(), 0)
+                        if mes_num:
+                            fecha_pub_dt = datetime(int(anio_txt), mes_num, int(dia_txt)).date()
+                    except Exception:
+                        pass
+
+                if fecha_obj_date and fecha_pub_dt:
+                    if fecha_pub_dt > fecha_obj_date:
+                        continue
+                    if (fecha_obj_date - fecha_pub_dt).days > 14:
+                        continue
+
+                poe_key = _extraer_poe_key(link_pdf or link_portada)
+                if poe_key in ya_procesadas:
+                    logger.debug(f"[POE Q.ROO] Ya procesado, se omite: {tipo_pub} #{numero}")
+                    continue
+
+                fecha_edicion = fecha_pub_dt.strftime("%d/%m/%Y") if fecha_pub_dt else f"{dia_txt}/{mes_txt}/{anio_txt}"
+                tipo_up = tipo_pub.upper()
+                tipo_corto = "Ext." if "EXTRA" in tipo_up else ("Esp." if "ESP" in tipo_up else "Ord.")
+                edicion_label = f"POE Q.Roo {tipo_corto} {numero}".strip()
+                titulo_portada = f"POE Quintana Roo {tipo_pub.title()} #{numero} ({fecha_edicion})"
+
+                contenido_portada = _leer_portada_qroo(link_portada, tipo_pub, numero)
+                if not _filtrar_contenido_qroo(contenido_portada):
+                    logger.info(f"[POE Q.ROO] Edición descartada por pre-filtro temático: {edicion_label}")
+                    continue
+
+                logger.info(f"[POE Q.ROO] Periódico candidato: {edicion_label} ({fecha_edicion})")
+
+                items.append({
+                    'titulo': titulo_portada,
+                    'url': link_pdf or link_portada,
+                    'portada_url': link_portada,
+                    'pdf_url': link_pdf,
+                    'poe_key': poe_key,
+                    'dependencia': 'Gobierno del Estado de Quintana Roo',
+                    'fuente': 'POE Quintana Roo',
+                    'edicion': edicion_label,
+                    'fecha_edicion': fecha_edicion,
+                    'contenido_portada': contenido_portada,
+                    'texto_pdf': None,
+                    '_es_pdf': bool(link_pdf),
+                })
+            except Exception as e:
+                logger.debug(f"[POE Q.ROO] Error procesando fila: {e}")
+                continue
+
+        logger.info(f"[POE Q.ROO] {len(items)} periódicos relevantes pendientes encontrados")
+    except Exception as e:
+        logger.warning(f"[POE Q.ROO] Error consultando el POE: {e}")
+
+    return items
+
+# ==========================================
 # 3. PRE-FILTRO REGEX
 # ==========================================
 def pre_filtro_regex(publicaciones, config):
@@ -247,7 +595,7 @@ def _extraer_json_limpio(resp_text):
     return json.loads(txt.strip())
 
 
-def llamar_gemini_con_reintentos(client, model_name, prompt, config=None, response_schema=None, reintentos=10):
+def llamar_gemini_con_reintentos(client, model_name, prompt, config=None, response_schema=None, reintentos=10, pdf_bytes=None):
     cfg_fallbacks = []
     if isinstance(config, dict):
         cfg_fallbacks = config.get('ai_classifier', {}).get('fallback_models', []) or []
@@ -272,13 +620,18 @@ def llamar_gemini_con_reintentos(client, model_name, prompt, config=None, respon
     ultimo_error = None
     idx = 0
     intentos_transitorios = 0
+    usar_pdf = bool(pdf_bytes)
 
     while modelos and intentos_transitorios < reintentos:
         modelo_actual = modelos[idx % len(modelos)]
+        contents_actual = (
+            [types.Part.from_bytes(data=pdf_bytes, mime_type="application/pdf"), prompt]
+            if usar_pdf else prompt
+        )
         try:
             resp = client.models.generate_content(
                 model=modelo_actual,
-                contents=prompt,
+                contents=contents_actual,
                 config=gen_cfg,
             )
             if not resp.text:
@@ -295,6 +648,11 @@ def llamar_gemini_con_reintentos(client, model_name, prompt, config=None, respon
             if "403" in err_str and ("PERMISSION_DENIED" in err_upper or "LEAKED" in err_upper):
                 logger.error(f"[IA] Permiso denegado / clave bloqueada: {err_str[:200]}")
                 raise
+
+            if usar_pdf and ("400" in err_str or "INVALID_ARGUMENT" in err_upper or "TOO LARGE" in err_upper):
+                logger.warning(f"[IA] El modelo {modelo_actual} rechazó el PDF adjunto ({err_str[:100]}); reintentando solo con texto/índice.")
+                usar_pdf = False
+                continue
 
             if "404" in err_str or "NOT_FOUND" in err_upper:
                 logger.warning(f"[IA] Modelo {modelo_actual} no disponible (404), descartándolo: {err_str[:120]}")
@@ -323,21 +681,30 @@ def primer_filtro_ia(publicaciones, config, fuente_label=""):
     if not publicaciones:
         return []
     client = obtener_gemini_client(config)
-    titulos = [
-        {"id": i, "titulo": p['titulo'], "dependencia": p.get('dependencia', '')}
-        for i, p in enumerate(publicaciones)
-    ]
-    logger.info(f"[Fase 1] Clasificando {len(titulos)} documentos...")
+    titulos = []
+    for i, p in enumerate(publicaciones):
+        entry = {
+            "id": i,
+            "titulo": p['titulo'],
+            "dependencia": p.get('dependencia', ''),
+            "fuente": p.get('fuente', 'DOF Federal'),
+        }
+        extracto = p.get('contenido_portada', '')
+        if extracto:
+            entry["extracto_portada"] = extracto[:3500]
+        titulos.append(entry)
+    label_txt = f" [{fuente_label}]" if fuente_label else ""
+    logger.info(f"[Fase 1{label_txt}] Clasificando {len(titulos)} documentos...")
 
     prompt = f"""
-Eres un jurista y profesor universitario filtrando el Diario Oficial de la Federación (DOF) EXCLUSIVAMENTE para ESTUDIANTES DE DERECHO.
+Eres un jurista y profesor universitario filtrando el Diario Oficial de la Federación (DOF Federal) y el Periódico Oficial del Estado de Quintana Roo (POE Q.Roo) EXCLUSIVAMENTE para ESTUDIANTES DE DERECHO.
 Tu objetivo es seleccionar en este primer filtro los documentos con VERDADERO VALOR O TRASCENDENCIA JURÍDICA (Constitucional, Amparo, Civil, Penal, Administrativo, Laboral, Fiscal, Mercantil, Electoral, Procesal o Judicial) para analizarlos a profundidad en la Fase 2.
 
 PASA A FASE 2 SI CUMPLE AL MENOS UNO:
-1. REFORMAS FEDERALES que modifiquen Leyes, Códigos, Reglamentos o la Constitución.
+1. REFORMAS O EXPEDICIÓN DE LEYES FEDERALES que expidan o modifiquen Leyes, Códigos, Reglamentos o la Constitución (incluyendo leyes anuales fundamentales como la Ley de Ingresos de la Federación [LIF] y el Decreto del Presupuesto de Egresos de la Federación [PEF]).
 2. Sentencias de la SCJN (Acciones de Inconstitucionalidad, Controversias Constitucionales o declaratorias generales) sobre LEYES FEDERALES o de Quintana Roo.
 3. Acuerdos Generales, Lineamientos, Reglas o Declaratorias del PODER JUDICIAL FEDERAL (SCJN, CJF, TEPJF, Órgano de Administración Judicial, IFECOM), del TFJA o de la Fiscalía General de la República (FGR, ej. plataformas de denuncia digital o litigio como FISC@NET), así como acuerdos de días inhábiles en actos y procedimientos administrativos federales (CNBV, SABG, SAT, etc.) que afecten plazos o trámites procesales.
-4. TODA publicación con impacto normativo, jurídico o de coordinación sobre QUINTANA ROO (incluyendo Convenios Marco o específicos celebrados con el Estado de Quintana Roo o sus municipios).
+4. TODA publicación con impacto normativo, jurídico o de coordinación sobre QUINTANA ROO: Convenios con Quintana Roo en el DOF, y en el POE Q.Roo: decretos del Congreso local que expidan o reformen leyes/códigos, reglamentos estatales o municipales (ej. Benito Juárez, Tulum, Solidaridad, Othón P. Blanco, Cozumel), acuerdos generales de estímulos/subsidios fiscales, días inhábiles y acuerdos normativos de órganos autónomos locales (IEQROO, Poder Judicial local, Fiscalía). (Descarta en el POE simples actas administrativas internas de sesiones como COPLADEMUN o modificaciones internas al PIA sin efectos normativos hacia particulares).
 5. Publicaciones sobre PERITOS TRADUCTORES y auxiliares de administración de justicia.
 6. MODIFICACIONES a Reglas o Disposiciones de Carácter General de organismos reguladores, fiscales, financieros, de comercio exterior o electorales (ej. Miscelánea Fiscal, Reglas Generales de Comercio Exterior / RGCE, disposiciones de la CNBV/SHCP sobre mercados o proveedores de precios, IMPI, o lineamientos electorales generales del INE sobre cargos de elección popular).
 7. NORMAS OFICIALES MEXICANAS (NOM) definitivas en materia LABORAL o de seguridad y salud en los centros de trabajo (STPS), o que regulen relaciones jurídicas sustantivas.
@@ -349,11 +716,13 @@ DESCARTA ESTRICTAMENTE EN FASE 1:
 - NORMAS OFICIALES MEXICANAS (NOM) médicas, clínicas, sanitarias, de salud, farmacéuticas, alimentos, pesca o metrología (NO laborales), actualizaciones de compendios de medicamentos/insumos para la salud, proyectos PROY-NOM y avisos de consulta pública.
 - Manuales de organización, procedimientos, operación o códigos de conducta internos de dependencias; cambios de domicilio oficial o delegación interna de facultades administrativas.
 - Licitaciones públicas, convocatorias de empleo, avisos de deslinde, nombramientos o expropiaciones aisladas.
-- Fijación de cuotas, volúmenes de captura pesquera, vedas, precios de combustibles o estímulos fiscales particulares.
+- Fijación de cuotas, volúmenes de captura pesquera, vedas, precios de combustibles o estímulos fiscales particulares en el DOF (pero en el POE de Quintana Roo SÍ pasan acuerdos generales de subsidios/estímulos fiscales o beneficios contributivos para el estado o sus municipios).
 - Programas institucionales o reglas de operación de subsidios sociales/infraestructura en estados distintos a Quintana Roo.
 - Circulares de inhabilitación/sanción, multas, autorizaciones o revocaciones a empresas o proveedores particulares.
 - Convenios de coordinación o sentencias de un ESTADO que NO sea Quintana Roo.
 - Resoluciones del INE sobre un partido político específico o fiscalización individual (pero SÍ pasan lineamientos electorales de carácter general).
+
+Para publicaciones del POE Quintana Roo, revisa el campo 'extracto_portada' (que contiene el índice completo de esa edición) para decidir si contiene decretos, reglamentos o acuerdos jurídicos relevantes.
 
 Devuelve SOLO una lista JSON de números enteros con los 'id' que PASAN (ej. [0, 5, 17]). Si ninguno pasa devuelve [].
 
@@ -468,18 +837,38 @@ def analizar_profundo_uno_por_uno(sobrevivientes, config):
     )
 
     for idx, p in enumerate(sobrevivientes, 1):
-        texto = extraer_contenido_nota(p['url'])
-        texto_prompt = texto if texto else "(Contenido completo no disponible; evalúa con base en el título oficial y la dependencia.)"
+        fuente = p.get('fuente', 'DOF Federal')
+        pdf_bytes = None
+        if fuente == 'POE Quintana Roo':
+            portada_txt = p.get('contenido_portada', '') or ''
+            pdf_txt = p.get('texto_pdf') or ''
+            if p.get('pdf_url'):
+                if not pdf_txt:
+                    pdf_txt = _descargar_pdf_qroo(p['pdf_url'], max_paginas=5) or ''
+                pdf_bytes = _pdf_para_ia(p['pdf_url'], config)
+            texto = portada_txt
+            if pdf_txt:
+                texto = f"{portada_txt}\n\n[TEXTO EXTRAIDO DEL PDF]:\n{pdf_txt}"
+            texto_prompt = texto[:18000] if texto else "(Contenido no disponible; evalúa con base en el título y la portada.)"
+            if pdf_bytes:
+                texto_prompt = (
+                    "[El PDF completo de la edición del POE va adjunto como documento (algunas páginas pueden estar escaneadas). "
+                    "Analiza los decretos, reglamentos o acuerdos jurídicamente relevantes para estudiantes de Derecho en Quintana Roo.]\n"
+                    + texto_prompt
+                )
+        else:
+            texto = extraer_contenido_nota(p['url'])
+            texto_prompt = texto if texto else "(Contenido completo no disponible; evalúa con base en el título oficial y la dependencia.)"
 
         prompt = f"""
-Evalúa esta publicación del Diario Oficial (DOF) EXCLUSIVAMENTE para ESTUDIANTES DE DERECHO.
+Evalúa esta publicación del Diario Oficial de la Federación (DOF) o del Periódico Oficial del Estado de Quintana Roo (POE Q.Roo) EXCLUSIVAMENTE para ESTUDIANTES DE DERECHO.
 El objetivo es seleccionar únicamente publicaciones con VERDADERO VALOR FORMATIVO O PRÁCTICO EN DERECHO.
 
 REGLAS — Marca "relevante": true si cumple AL MENOS UNO:
-1. Es una REFORMA FEDERAL que modifica una Ley, Código, Reglamento o la Constitución.
+1. Es una REFORMA O EXPEDICIÓN DE LEY FEDERAL que expida o modifique una Ley, Código, Reglamento o la Constitución (incluyendo leyes anuales fundamentales como la Ley de Ingresos de la Federación [LIF] y el Presupuesto de Egresos de la Federación [PEF]).
 2. Es una SENTENCIA de la SCJN SOLO SI es sobre una LEY FEDERAL o de Quintana Roo. Si es sobre una ley de otro estado, marca "relevante": false.
 3. Es un Acuerdo, Lineamiento o Declaratoria del PODER JUDICIAL FEDERAL (SCJN, CJF, TEPJF, Órgano de Administración Judicial, IFECOM), TFJA o FGR (ej. plataformas digitales de denuncia/litigio como FISC@NET, interconexión tecnológica, plazos, competencias o reglas procesales), o un acuerdo de días inhábiles en procedimientos administrativos ante reguladores federales (CNBV, SABG, SAT).
-4. Es un tema o convenio específico de QUINTANA ROO (ej. Convenio Marco de Coordinación SEGOB–Quintana Roo o SECTUR–Quintana Roo). Los convenios con otros estados que NO son Quintana Roo llevan "relevante": false.
+4. Es un tema o convenio específico de QUINTANA ROO (en DOF: Convenios con Q.Roo; en POE Q.Roo: decretos del Congreso local que expidan o reformen leyes/códigos, reglamentos estatales o municipales de Q.Roo, acuerdos generales de subsidios/estímulos fiscales estatales o municipales, días inhábiles y acuerdos normativos de órganos autónomos locales). Los convenios o normas de otros estados que NO son Quintana Roo llevan "relevante": false. (Si la edición del POE solo contiene actas administrativas internas de sesiones como COPLADEMUN o ajustes internos al PIA sin efectos hacia particulares, marca "relevante": false).
 5. Trata sobre PERITOS TRADUCTORES y auxiliares de la justicia.
 6. Es una MODIFICACIÓN A REGLAS O DISPOSICIONES DE CARÁCTER GENERAL (ej. Resolución Miscelánea Fiscal, Reglas Generales de Comercio Exterior / RGCE, disposiciones CNBV/SHCP, reglas de comercio exterior, o lineamientos electorales generales del INE sobre cargos de elección) que creen o modifiquen obligaciones o trámites jurídicos relevantes.
 7. Es una NORMA OFICIAL MEXICANA (NOM) definitiva ÚNICAMENTE SI regula materias de Derecho laboral / seguridad y salud en los centros de trabajo (ej. NOM de la STPS) o Derecho sustantivo general. Si es técnica médica/sanitaria/industrial pura, marca "relevante": false.
@@ -490,7 +879,7 @@ MARCA "relevante": false ESTRICTAMENTE SI (NO ES MATERIA DE DERECHO):
 - Son Actualizaciones de compendios médicos (Insumos para la salud), cuadros básicos o catálogos administrativos.
 - Son Manuales de organización, operación, servicios, códigos de conducta internos o acuerdos de delegación de facultades internas.
 - Son Avisos de asociaciones religiosas, licitaciones públicas, convocatorias de empleo o nombramientos.
-- Fijan estímulos fiscales particulares, tarifas, precios de combustibles, cuotas de captura pesquera o vedas.
+- Fijan estímulos fiscales particulares de gasolinas/combustibles, tarifas, precios de combustibles, cuotas de captura pesquera o vedas (en cambio, en el POE de Quintana Roo los acuerdos generales de estímulos/beneficios fiscales estatales o municipales sí son relevantes).
 - Son Programas maestros, sectoriales, institucionales o reglas de operación de programas sociales/subsidios en estados distintos a Quintana Roo.
 - Son Proyectos de normas, avisos de consulta pública (PROY-NOM) o respuestas a comentarios.
 - Son resoluciones particulares o antidumping contra empresas o países, circulares de inhabilitación de proveedores, autorizaciones/revocaciones particulares.
@@ -500,27 +889,28 @@ MARCA "relevante": false ESTRICTAMENTE SI (NO ES MATERIA DE DERECHO):
 
 NIVEL DE ALERTA:
 - "Alta" SOLO para cambios jurídicos de impacto amplio y directo: reformas a la Constitución o a leyes/códigos federales, sentencias de la SCJN sobre leyes federales, o reglas generales que creen o cambien obligaciones sustantivas para particulares. Un tema relacionado con Quintana Roo o una regla fiscal/administrativa no es automáticamente de alta prioridad.
-- "Media" para medidas administrativas, operativas o procedimentales que no cambien derechos u obligaciones sustantivas: convenios de coordinación (como SEGOB/SECTUR–Quintana Roo), días inhábiles ante autoridades, interconexión tecnológica del Poder Judicial, plataformas digitales de denuncia/trámites, NOM laborales definitivas y acuerdos regulatorios de menor impacto.
+- "Media" para medidas administrativas, operativas o procedimentales que no cambien derechos u obligaciones sustantivas: convenios de coordinación (como SEGOB/SECTUR–Quintana Roo), reglamentos municipales o estímulos fiscales locales en el POE Q.Roo, días inhábiles ante autoridades, interconexión tecnológica del Poder Judicial, plataformas digitales de denuncia/trámites, NOM laborales definitivas y acuerdos regulatorios de menor impacto.
 - Si la publicación es relevante pero no satisface claramente los criterios estrictos de "Alta", asigna "Media".
 
 ETIQUETA:
-- "Reforma Federal" si modifica una ley/código federal
+- "Reforma Federal" si expide o modifica una ley/código federal
 - "SCJN" si es sentencia de Acción de Inconstitucionalidad o Controversia Constitucional
 - "Poder Judicial" si es reforma, acuerdo o declaratoria del Poder Judicial Federal (SCJN, CJF, TEPJF, OAJ, IFECOM)
-- "Quintana Roo" si es específico de ese estado
+- "Quintana Roo" si es específico de ese estado o proviene del POE Quintana Roo
 - "Peritos" si trata de peritos/traductores
 - "Regulatorio" si es miscelánea fiscal, RGCE, CNBV/SHCP, días inhábiles o regla general
 - "NOM" si es una Norma Oficial Mexicana laboral definitiva
-- "Decreto" si es un decreto presidencial
+- "Decreto" si es un decreto presidencial (ej. PEF)
 - "General" para otros temas jurídicos relevantes (FGR, INE general, TFJA, etc.)
 
+Fuente: {fuente}
 Dependencia: {p.get('dependencia', 'General')}
 Publicacion: {p['titulo']}
 Texto: {texto_prompt}
 
 Devuelve JSON exacto:
 {{
-  "titulo_corto": "titulo conciso",
+  "titulo_corto": "titulo conciso (si es del POE indica el número de edición, ej. POE Q.Roo Ext. 204: ...)",
   "relevante": true/false,
   "nivel_alerta": "Alta" o "Media",
   "etiqueta_especial": "Reforma Federal", "SCJN", "Poder Judicial", "Quintana Roo", "Peritos", "Regulatorio", "NOM", "Decreto", o "General",
@@ -532,13 +922,14 @@ Devuelve JSON exacto:
         try:
             model_name = config.get('ai_classifier', {}).get('gemini_model', 'gemini-3.5-flash-lite')
             resp_text = llamar_gemini_con_reintentos(
-                client, model_name, prompt, config=config, response_schema=schema_fase2
+                client, model_name, prompt, config=config, response_schema=schema_fase2, pdf_bytes=pdf_bytes
             )
             data = _extraer_json_limpio(resp_text)
             if isinstance(data, list):
                 data = data[0] if data else {}
             if data.get('relevante') is True:
                 data['dependencia'] = p.get('dependencia', 'General')
+                data['fuente']      = fuente
                 data['url']         = p['url']
                 data['edicion']     = p.get('edicion', '')
                 data['fecha_edicion'] = p.get('fecha_edicion', '')
@@ -546,6 +937,7 @@ Devuelve JSON exacto:
             time.sleep(1.5)
         except Exception as e:
             errores_ia += 1
+            p['_error_ia'] = True
             logger.error(f"[Fase 2] Error al procesar publicación {idx}: {e}")
 
     if len(alertas) == 0 and errores_ia > 0:
@@ -2384,9 +2776,14 @@ def _extraer_alertas_existentes(file_path):
             badges = det.find_all("span", class_="acc-badge")
             etiqueta = badges[0].get_text(strip=True) if len(badges) >= 1 else "General"
             ed_full = badges[1].get_text(strip=True) if len(badges) >= 2 else ""
-            ed_parts = ed_full.split(" ", 1) if ed_full else []
-            edicion = ed_parts[0] if ed_parts else ""
-            fecha_ed = ed_parts[1] if len(ed_parts) > 1 else ""
+            ed_match = re.match(r'^(.*?)\s+(\d{2}/\d{2}/\d{4})$', ed_full)
+            if ed_match:
+                edicion = ed_match.group(1).strip()
+                fecha_ed = ed_match.group(2).strip()
+            else:
+                ed_parts = ed_full.split(" ", 1) if ed_full else []
+                edicion = ed_parts[0] if ed_parts else ""
+                fecha_ed = ed_parts[1] if len(ed_parts) > 1 else ""
 
             title_el = det.find("strong", class_="acc-title")
             titulo_corto = title_el.get_text(strip=True) if title_el else ""
@@ -2410,6 +2807,7 @@ def _extraer_alertas_existentes(file_path):
             puntos = [li.get_text(" ", strip=True) for li in det.find_all("li")]
             link_el = det.find("a", href=True)
             url = link_el["href"].strip() if link_el else ""
+            fuente = "POE Quintana Roo" if ("segob.qroo.gob.mx" in url or "POE" in edicion) else "DOF Federal"
             if url:
                 prev_alertas.append({
                     "titulo_corto": titulo_corto,
@@ -2417,6 +2815,7 @@ def _extraer_alertas_existentes(file_path):
                     "etiqueta_especial": etiqueta,
                     "edicion": edicion,
                     "fecha_edicion": fecha_ed,
+                    "fuente": fuente,
                     "dependencia": dependencia,
                     "materias_relacionadas": materias,
                     "resumen_estudiantil": resumen,
@@ -2503,6 +2902,8 @@ def guardar_resumen_estudiante(config, alertas, fecha_corta=None, fecha_larga=No
             dependencia = html_escape(str(a.get('dependencia', 'General')))
             resumen_est = html_escape(str(a.get('resumen_estudiantil', '')))
             nota_url = html_escape(str(a.get('url', '#')), quote=True)
+            es_poe = ("segob.qroo.gob.mx" in nota_url) or (a.get('fuente') == 'POE Quintana Roo') or ("POE" in edicion)
+            texto_boton = "Leer en el POE →" if es_poe else "Leer en el DOF →"
 
             lista_html += f"""
             <details class="accordion" style="background: {bg};">
@@ -2522,7 +2923,7 @@ def guardar_resumen_estudiante(config, alertas, fecha_corta=None, fecha_larga=No
                 </div>
                 <p class="acc-summary">{resumen_est}</p>
                 <ul>{puntos}</ul>
-                <a href="{nota_url}" target="_blank" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Leer en el DOF →</a>
+                <a href="{nota_url}" target="_blank" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">{texto_boton}</a>
               </div>
             </details>
             """
@@ -2865,7 +3266,7 @@ def guardar_resumen_estudiante(config, alertas, fecha_corta=None, fecha_larga=No
                 <h1>Reporte Diario</h1>
                 <div class="date">{fecha_larga}</div>
                 <div style="font-family: 'VT323', monospace; font-size: 16px; color: #666; text-align: center; margin-bottom: 10px;">
-                    * Incluye edición Matutina y Vespertina de hoy, y Vespertina del día hábil anterior.
+                    * Incluye DOF Federal (Matutina, Vespertina y Vespertina del día hábil anterior) y Periódico Oficial de Q.Roo (POE).
                 </div>
                 <div class="stats-row">
                     <div class="stat alta"><div class="pixel-circle red"></div> {n_alta} alta</div>
@@ -3262,26 +3663,40 @@ def main():
     fecha_corta = fecha_dt.strftime('%Y-%m-%d')
     fecha_larga = f"{fecha_dt.day} de {MESES_NOMBRES[fecha_dt.month].lower()} de {fecha_dt.year}"
 
-    logger.info(f"=== INICIANDO MONITOREO DOF (ESTUDIANTES) | Fecha objetivo: {fecha_corta} ===")
+    logger.info(f"=== INICIANDO MONITOREO DOF + POE (ESTUDIANTES) | Fecha objetivo: {fecha_corta} ===")
     config_path = os.path.join(BASE_DIR, 'dof-estudiantes-config.json')
     if not os.path.exists(config_path):
         raise FileNotFoundError(f"No se encontró el archivo de configuración: {config_path}")
     with open(config_path, 'r', encoding='utf-8') as f:
         config = json.load(f)
 
+    resumenes_dir = os.path.join(BASE_DIR, "Resumenes_Semanales")
+    os.makedirs(resumenes_dir, exist_ok=True)
+
     pubs_dof = fetch_dof_portada(fecha_objetivo=fecha_dt)
-    if not pubs_dof:
-        logger.info("No se encontraron publicaciones en el DOF para la fecha consultada.")
+    pubs_qroo = fetch_periodico_qroo(resumenes_dir, fecha_objetivo=fecha_dt)
+
+    if not pubs_dof and not pubs_qroo:
+        logger.info("No se encontraron publicaciones en el DOF ni en el POE para la fecha consultada.")
         return
-    pubs_dof_filtradas = pre_filtro_regex(pubs_dof, config)
-    sobrevivientes = primer_filtro_ia(pubs_dof_filtradas, config, "DOF Federal")
+
+    pubs_dof_filtradas = pre_filtro_regex(pubs_dof, config) if pubs_dof else []
+    sobrevivientes_dof = primer_filtro_ia(pubs_dof_filtradas, config, "DOF Federal") if pubs_dof_filtradas else []
+    sobrevivientes_qroo = primer_filtro_ia(pubs_qroo, config, "POE Q.Roo") if pubs_qroo else []
+    sobrevivientes = sobrevivientes_dof + sobrevivientes_qroo
 
     if not sobrevivientes:
+        _guardar_poe_procesados(resumenes_dir, [p['poe_key'] for p in pubs_qroo if p.get('poe_key')])
         guardar_resumen_estudiante(config, [], fecha_corta=fecha_corta, fecha_larga=fecha_larga, regenerar=args.regenerar)
         logger.info("=== PROCESO FINALIZADO (SIN PUBLICACIONES RELEVANTES) ===")
         return
 
     analisis_final = analizar_profundo_uno_por_uno(sobrevivientes, config)
+    poe_fallidos = {p.get('poe_key') for p in sobrevivientes if p.get('_error_ia') and p.get('poe_key')}
+    poe_ok = [p['poe_key'] for p in pubs_qroo if p.get('poe_key') and p['poe_key'] not in poe_fallidos]
+    if poe_ok:
+        _guardar_poe_procesados(resumenes_dir, poe_ok)
+
     guardar_resumen_estudiante(config, analisis_final, fecha_corta=fecha_corta, fecha_larga=fecha_larga, regenerar=args.regenerar)
     logger.info("=== PROCESO FINALIZADO EXITOSAMENTE ===")
 
