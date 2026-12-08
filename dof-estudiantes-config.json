@@ -42,7 +42,20 @@
       "\\bcompendio nacional de insumos\\b",
       "\\bcuadro basico\\b",
       "\\bfarmacopea\\b",
-      "\\bmetrologia\\b"
+      "\\bmetrologia\\b",
+      "\\bd[ií]as?\\s+inh[aá]bil(?:es)?\\b",
+      "\\bd[ií]as?\\s+h[aá]biles\\s+e\\s+inh[aá]biles\\b",
+      "\\bp[eé]riodo\\s+vacacional\\b",
+      "\\bperiodo\\s+vacacional\\b",
+      "\\bvacaciones\\s+generales\\b",
+      "\\bsuspensi[oó]n\\s+de\\s+(?:plazos|labores|t[eé]rminos|actividades)\\b",
+      "\\bcomisi[oó]n\\s+de\\s+receso\\b",
+      "\\bcalendario\\s+(?:anual\\s+|mensual\\s+)?de\\s+(?:labores|sesiones|ingresos|pron[oó]stico)\\b",
+      "\\bproy-nom-\\b",
+      "\\bexpropiaci[oó]n\\b",
+      "\\bvol[uú]menes\\s+de\\s+captura\\b",
+      "\\bimportes?\\s+m[aá]ximos?\\s+de\\s+arrendamiento\\b",
+      "\\basignaci[oó]n\\s+de\\s+tiempos\\s+en\\s+radio\\s+y\\s+televisi[oó]n\\b"
     ]
   }
 }

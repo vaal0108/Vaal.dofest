@@ -60,7 +60,7 @@
             bottom: 5px;
             left: 5px;
             z-index: 1000;
-            max-width: 350px;
+            max-width: 150px;
             height: auto;
             transition: transform 0.2s ease-in-out;
         }
@@ -72,17 +72,30 @@
             bottom: 5px;
             right: 5px;
             z-index: 1000;
-            max-width: 350px;
+            max-width: 150px;
             height: auto;
             transition: transform 0.2s ease-in-out;
         }
         .corner-gif-right:hover {
             transform: translateY(-10px);
         }
+        .floating-jellyfish {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 58px;
+            height: auto;
+            image-rendering: pixelated;
+            pointer-events: none;
+            z-index: 9998;
+            filter: drop-shadow(0 0 8px rgba(80, 210, 255, 0.55));
+            will-change: transform;
+            transform-origin: 50% 38%;
+        }
         
         /* XP Window Frame */
         .window-frame {
-            zoom: 1.15;
+            /* zoom removed */
             width: 850px;
             max-width: 100%;
             background: #ece9d8;
@@ -248,6 +261,57 @@
             font-family: 'VT323', monospace;
             font-size: 20px;
         }
+
+        /* Responsive Mobile Styles */
+        @media (max-width: 768px) {
+            .window-frame {
+                zoom: 1;
+                width: 100% !important;
+                max-width: 100% !important;
+                margin-bottom: 20px !important;
+                border-radius: 6px;
+            }
+            .content-area {
+                padding: 12px !important;
+            }
+            .page-header {
+                padding: 12px !important;
+                margin-bottom: 15px !important;
+            }
+            .page-header h1 {
+                font-size: 26px !important;
+            }
+            .acc-body {
+                margin: 0 0 10px 10px !important;
+                padding: 10px !important;
+            }
+            .corner-gif, .corner-gif-right {
+                display: none !important;
+            }
+            .title-bar-text { font-size: 18px !important; }
+            .menu-bar { display: none !important; }
+            body { padding: 6px !important; }
+            #flappyModal {
+                width: 95vw !important;
+                max-width: 95vw !important;
+                height: 85vh !important;
+            }
+            #flappyCanvas {
+                width: 100% !important;
+                height: 100% !important;
+            }
+        }
+        
+        @media (hover: none) and (pointer: coarse) {
+            * { cursor: auto !important; }
+            a, button, summary, input, .menu-bar span, .acc-title, .back-link, .btn-win, .xp-button {
+                cursor: pointer !important;
+            }
+        }
+        
+        input, textarea {
+            cursor: text !important;
+        }
     </style>
 </head>
 <body>
@@ -272,99 +336,15 @@
                 <h1>Reporte Diario</h1>
                 <div class="date">25 de septiembre de 2026</div>
                 <div style="font-family: 'VT323', monospace; font-size: 16px; color: #666; text-align: center; margin-bottom: 10px;">
-                    * Incluye edición Matutina y Vespertina de hoy, y Vespertina del día hábil anterior.
+                    * Incluye DOF Federal (Matutina, Vespertina y Vespertina del día hábil anterior) y Periódico Oficial de Q.Roo (POE).
                 </div>
                 <div class="stats-row">
-                    <div class="stat alta"><div class="pixel-circle red"></div> 8 alta</div>
-                    <div class="stat media"><div class="pixel-circle blue"></div> 1 media</div>
-                    <div class="stat total"><div class="pixel-art icon-star"></div> 9 total</div>
+                    <div class="stat alta"><div class="pixel-circle red"></div> 3 alta</div>
+                    <div class="stat media"><div class="pixel-circle blue"></div> 0 media</div>
+                    <div class="stat total"><div class="pixel-art icon-star"></div> 3 total</div>
                 </div>
             </div>
             
-            
-            <details class="accordion" style="background: #fff0f0;">
-              <summary>
-                <div class="acc-header">
-                    <div class="pixel-circle red"></div>
-                    <div class="acc-title-area">
-                        <span class="acc-badge" style="background:#ff0000;">Decreto</span><span class="acc-badge" style="background:#555; margin-left:5px;">General 25/09/2026</span>
-                        <strong class="acc-title" style="color: #ff0000; display: block; margin-top: 4px;">Decreto: Ingreso de militares extranjeros para ejercicio conjunto</strong>
-                    </div>
-                </div>
-              </summary>
-              <div class="acc-body" style="border-left: 2px dashed #ff0000; font-family: 'VT323', monospace; font-size: 18px;">
-                <div class="acc-meta">
-                    <span><strong>Dependencia:</strong> UNICA SECCION</span><br>
-                    <span><strong>Materias:</strong> Derecho Constitucional, Defensa Nacional, Derecho Internacional Público</span>
-                </div>
-                <p class="acc-summary">Decreto presidencial que autoriza el ingreso de 139 militares extranjeros de EE. UU. para participar en un ejercicio conjunto en Chihuahua del 20 al 30 de septiembre de 2026, conforme al Artículo 76, Fracción III de la Constitución.</p>
-                <ul><li>Autorización para el ingreso de 139 militares extranjeros de EE. UU.</li><li>Participación en el 'Ejercicio Especializado Conjunto' en Chihuahua</li><li>Fundamentado en el Artículo 76, Fracción III de la Constitución Política de los Estados Unidos Mexicanos</li></ul>
-                <a href="https://www.dof.gob.mx//nota_detalle.php?codigo=5799577&fecha=25/09/2026" target="_blank" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Leer en el DOF →</a>
-              </div>
-            </details>
-            
-            <details class="accordion" style="background: #fff0f0;">
-              <summary>
-                <div class="acc-header">
-                    <div class="pixel-circle red"></div>
-                    <div class="acc-title-area">
-                        <span class="acc-badge" style="background:#ff0000;">Regulatorio</span><span class="acc-badge" style="background:#555; margin-left:5px;">General 25/09/2026</span>
-                        <strong class="acc-title" style="color: #ff0000; display: block; margin-top: 4px;">Acuerdo SEMARNAT Tlaxcala: Domicilio y Plazos</strong>
-                    </div>
-                </div>
-              </summary>
-              <div class="acc-body" style="border-left: 2px dashed #ff0000; font-family: 'VT323', monospace; font-size: 18px;">
-                <div class="acc-meta">
-                    <span><strong>Dependencia:</strong> UNICA SECCION</span><br>
-                    <span><strong>Materias:</strong> Derecho Administrativo, Medio Ambiente</span>
-                </div>
-                <p class="acc-summary">La SEMARNAT informa el cambio de domicilio de su Oficina de Representación en Tlaxcala a partir del 1 de septiembre de 2026. Se declaran días inhábiles del 1 al 11 de septiembre de 2026, suspendiendo plazos procesales para trámites ante dicha oficina.</p>
-                <ul><li>Cambio de domicilio de la Oficina de Representación de SEMARNAT en Tlaxcala.</li><li>Nuevo domicilio: Avenida Tlahuicole número 403, colonia Adolfo López Mateos, C.P. 90040, Tlaxcala, Tlaxcala.</li><li>Días inhábiles declarados del 1 al 11 de septiembre de 2026 para trámites ante esta oficina.</li><li>Suspensión de plazos y términos procesales durante los días inhábiles.</li></ul>
-                <a href="https://www.dof.gob.mx//nota_detalle.php?codigo=5799584&fecha=25/09/2026" target="_blank" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Leer en el DOF →</a>
-              </div>
-            </details>
-            
-            <details class="accordion" style="background: #fff0f0;">
-              <summary>
-                <div class="acc-header">
-                    <div class="pixel-circle red"></div>
-                    <div class="acc-title-area">
-                        <span class="acc-badge" style="background:#ff0000;">Regulatorio</span><span class="acc-badge" style="background:#555; margin-left:5px;">General 25/09/2026</span>
-                        <strong class="acc-title" style="color: #ff0000; display: block; margin-top: 4px;">Modificación volúmenes captura pelágicos menores Pacífico</strong>
-                    </div>
-                </div>
-              </summary>
-              <div class="acc-body" style="border-left: 2px dashed #ff0000; font-family: 'VT323', monospace; font-size: 18px;">
-                <div class="acc-meta">
-                    <span><strong>Dependencia:</strong> UNICA SECCION</span><br>
-                    <span><strong>Materias:</strong> Pesca y Acuacultura, Medio Ambiente, Regulación Económica</span>
-                </div>
-                <p class="acc-summary">La SADER modifica el acuerdo de volúmenes de captura de pelágicos menores (sardina crinuda y macarela) en el Pacífico y Golfo de California para 2026, incrementando las cuotas de pesca con base en dictámenes técnicos.</p>
-                <ul><li>Se modifican los volúmenes de captura permisibles para pelágicos menores.</li><li>Aplica a sardina crinuda y macarela en el Océano Pacífico y Golfo de California.</li><li>Las cuotas para la temporada de pesca 2026 se incrementan.</li><li>La decisión se basa en dictámenes técnicos del IMIPAS.</li></ul>
-                <a href="https://www.dof.gob.mx//nota_detalle.php?codigo=5799588&fecha=25/09/2026" target="_blank" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Leer en el DOF →</a>
-              </div>
-            </details>
-            
-            <details class="accordion" style="background: #fff0f0;">
-              <summary>
-                <div class="acc-header">
-                    <div class="pixel-circle red"></div>
-                    <div class="acc-title-area">
-                        <span class="acc-badge" style="background:#ff0000;">Regulatorio</span><span class="acc-badge" style="background:#555; margin-left:5px;">General 25/09/2026</span>
-                        <strong class="acc-title" style="color: #ff0000; display: block; margin-top: 4px;">Estatuto Orgánico de Pemex</strong>
-                    </div>
-                </div>
-              </summary>
-              <div class="acc-body" style="border-left: 2px dashed #ff0000; font-family: 'VT323', monospace; font-size: 18px;">
-                <div class="acc-meta">
-                    <span><strong>Dependencia:</strong> UNICA SECCION</span><br>
-                    <span><strong>Materias:</strong> Derecho Administrativo, Derecho Energético, Derecho Corporativo</span>
-                </div>
-                <p class="acc-summary">El Estatuto Orgánico de Petróleos Mexicanos (Pemex) establece la estructura, organización y funciones de esta empresa pública del Estado. Define las reglas para su Consejo de Administración y sus Comités, así como términos clave de la industria de hidrocarburos.</p>
-                <ul><li>Define la estructura y organización básica de Pemex.</li><li>Establece las funciones de las distintas áreas y directivos de la empresa.</li><li>Regula el funcionamiento del Consejo de Administración y sus Comités.</li><li>Incluye un glosario extenso de términos técnicos y jurídicos relacionados con la operación de Pemex.</li></ul>
-                <a href="https://www.dof.gob.mx//nota_detalle.php?codigo=5799602&fecha=25/09/2026" target="_blank" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Leer en el DOF →</a>
-              </div>
-            </details>
             
             <details class="accordion" style="background: #fff0f0;">
               <summary>
@@ -383,28 +363,7 @@
                 </div>
                 <p class="acc-summary">Este Decreto adiciona el Reglamento de la Ley Federal del Derecho de Autor, estableciendo nuevas disposiciones sobre medidas tecnológicas de protección, gestión de derechos y las responsabilidades de los Proveedores de Servicios de Internet (PSI) ante avisos y contra-avisos de infracción de derechos de autor.</p>
                 <ul><li>Adición de un nuevo capítulo al Reglamento de la Ley Federal del Derecho de Autor.</li><li>Regulación de medidas tecnológicas de protección y gestión de derechos.</li><li>Establecimiento de obligaciones para Proveedores de Servicios de Internet (PSI) en avisos y contra-avisos de infracción.</li><li>Detalle de requisitos para la presentación de avisos y contra-avisos de remoción de contenido.</li><li>Fijación de plazos para la habilitación o remoción de contenido por los PSI.</li></ul>
-                <a href="https://www.dof.gob.mx//nota_detalle.php?codigo=5799437&fecha=24/09/2026" target="_blank" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Leer en el DOF →</a>
-              </div>
-            </details>
-            
-            <details class="accordion" style="background: #fff0f0;">
-              <summary>
-                <div class="acc-header">
-                    <div class="pixel-circle red"></div>
-                    <div class="acc-title-area">
-                        <span class="acc-badge" style="background:#ff0000;">Decreto</span><span class="acc-badge" style="background:#555; margin-left:5px;">Vespertina 24/09/2026</span>
-                        <strong class="acc-title" style="color: #ff0000; display: block; margin-top: 4px;">Decreto de expropiación para hospital IMSS-BIENESTAR en Atenco</strong>
-                    </div>
-                </div>
-              </summary>
-              <div class="acc-body" style="border-left: 2px dashed #ff0000; font-family: 'VT323', monospace; font-size: 18px;">
-                <div class="acc-meta">
-                    <span><strong>Dependencia:</strong> UNICA SECCION</span><br>
-                    <span><strong>Materias:</strong> Agrario, Administrativo, Salud, Constitucional</span>
-                </div>
-                <p class="acc-summary">Decreto presidencial que expropia 2.7 hectáreas del ejido Atenco, Estado de México, para la construcción y equipamiento de un Hospital General de 60 camas para el IMSS-BIENESTAR. La expropiación se declara por causa de utilidad pública, fundamentada en el derecho a la protección de la salud y el Plan Nacional de Desarrollo.</p>
-                <ul><li>Expropiación de 2.7 hectáreas del ejido Atenco, Estado de México.</li><li>Destino de la superficie: Construcción y equipamiento de un Hospital General de 60 camas para IMSS-BIENESTAR.</li><li>Causa de utilidad pública: Explotación o conservación de un servicio público y creación de unidades de producción de servicios de beneficio comunitario.</li><li>Fundamento legal: Artículos 27 y 89 de la Constitución, Ley Agraria y su Reglamento.</li><li>Monto de indemnización determinado por el Indaabin: $31,688,000.00 M.N.</li></ul>
-                <a href="https://www.dof.gob.mx//nota_detalle.php?codigo=5799438&fecha=24/09/2026" target="_blank" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Leer en el DOF →</a>
+                <a href="https://www.dof.gob.mx//nota_detalle.php?codigo=5799437&amp;fecha=24/09/2026" target="_blank" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Leer en el DOF →</a>
               </div>
             </details>
             
@@ -424,8 +383,8 @@
                     <span><strong>Materias:</strong> Derecho Administrativo, Derecho Financiero, Prevención de Lavado de Dinero, Comercio Exterior</span>
                 </div>
                 <p class="acc-summary">Esta resolución modifica el formato oficial para el alta y registro de quienes realizan actividades vulnerables. El cambio incorpora nuevas figuras jurídicas como fideicomisos, facilitadoras públicas y privadas, y agencias aduanales, permitiéndoles cumplir con las obligaciones de la Ley Federal para la Prevención e Identificación de Operaciones con Recursos de Procedencia Ilícita (LFPIORPI) tras recientes reformas.</p>
-                <ul><li>Modifica el formato oficial para el alta y registro de actividades vulnerables.</li><li>Incorpora nuevas figuras jurídicas y actividades (fideicomisos, facilitadoras públicas y privadas, agencias aduanales) al registro.</li><li>Permite a los nuevos sujetos obligados cumplir con la Ley Federal para la Prevención e Identificación de Operaciones con Recursos de Procedencia Ilícita (LFPIORPI).</li><li>Ajusta los anexos 'A' y 'B' del formato para la captura de información detallada de estas nuevas entidades.</li></ul>
-                <a href="https://www.dof.gob.mx//nota_detalle.php?codigo=5799444&fecha=24/09/2026" target="_blank" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Leer en el DOF →</a>
+                <ul><li>Modifica el formato oficial para el alta y registro de actividades vulnerables.</li><li>Incorpora nuevas figuras jurídicas y actividades (fideicomisos, facilitadoras públicas y privadas, agencias aduanales) al registro.</li><li>Permite a los nuevos sujetos obligados cumplir con la Ley Federal para la Prevención e Identificación de Operaciones con Recursos de Procedencia Ilícita (LFPIORPI).</li><li>Ajusta los anexos &#x27;A&#x27; y &#x27;B&#x27; del formato para la captura de información detallada de estas nuevas entidades.</li></ul>
+                <a href="https://www.dof.gob.mx//nota_detalle.php?codigo=5799444&amp;fecha=24/09/2026" target="_blank" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Leer en el DOF →</a>
               </div>
             </details>
             
@@ -446,28 +405,7 @@
                 </div>
                 <p class="acc-summary">Esta resolución modifica los formatos oficiales para los avisos e informes que deben presentar quienes realizan actividades vulnerables. Incorpora nuevas obligaciones derivadas de reformas a la Ley Antilavado, como la identificación del Beneficiario Controlador y la presentación de avisos de sospecha en 24 horas, actualizando los anexos correspondientes.</p>
                 <ul><li>Actualización de formatos oficiales para avisos e informes de actividades vulnerables.</li><li>Incorporación de la obligación de identificar al Beneficiario Controlador.</li><li>Establecimiento de avisos de sospecha en 24 horas para operaciones con recursos de procedencia ilícita.</li><li>Adecuaciones por reformas a la Ley Federal para la Prevención e Identificación de Operaciones con Recursos de Procedencia Ilícita (LFPIORPI) y sus reglamentos.</li><li>Inclusión de nuevas actividades vulnerables y actualización de anexos.</li></ul>
-                <a href="https://www.dof.gob.mx//nota_detalle.php?codigo=5799445&fecha=24/09/2026" target="_blank" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Leer en el DOF →</a>
-              </div>
-            </details>
-            
-            <details class="accordion" style="background: #f0f8ff;">
-              <summary>
-                <div class="acc-header">
-                    <div class="pixel-circle blue"></div>
-                    <div class="acc-title-area">
-                        <span class="acc-badge" style="background:#0055ea;">Decreto</span><span class="acc-badge" style="background:#555; margin-left:5px;">General 25/09/2026</span>
-                        <strong class="acc-title" style="color: #0055ea; display: block; margin-top: 4px;">Decreto de expropiación ejido Matamoros, Coahuila</strong>
-                    </div>
-                </div>
-              </summary>
-              <div class="acc-body" style="border-left: 2px dashed #0055ea; font-family: 'VT323', monospace; font-size: 18px;">
-                <div class="acc-meta">
-                    <span><strong>Dependencia:</strong> UNICA SECCION</span><br>
-                    <span><strong>Materias:</strong> Agrario, Administrativo, Urbano</span>
-                </div>
-                <p class="acc-summary">Decreto presidencial que expropia 14 hectáreas del ejido 'Matamoros' en Coahuila para la regularización de asentamientos humanos y titulación de viviendas. Esta acción se enmarca en el 'Programa masivo de escrituración de casas' del Plan Nacional de Desarrollo 2025-2030.</p>
-                <ul><li>Expropiación de 14 hectáreas del ejido 'Matamoros' en Coahuila</li><li>Destino a la regularización de la tenencia de la tierra y titulación de viviendas</li><li>A favor del Instituto Nacional del Suelo Sustentable (INSUS)</li><li>Fundamentado en la Ley Agraria y la Ley General de Asentamientos Humanos</li></ul>
-                <a href="https://www.dof.gob.mx//nota_detalle.php?codigo=5799578&fecha=25/09/2026" target="_blank" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Leer en el DOF →</a>
+                <a href="https://www.dof.gob.mx//nota_detalle.php?codigo=5799445&amp;fecha=24/09/2026" target="_blank" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Leer en el DOF →</a>
               </div>
             </details>
             
@@ -485,8 +423,9 @@
     <a href="https://bonaisdemole.neocities.org" target="_blank">
         <img src="../rofa_cat.gif" class="corner-gif-right" alt="cute cat anim">
     </a>
+    <img src="../jellyfish.png" id="floatingJellyfish" class="floating-jellyfish" alt="medusa flotante">
 
-            <audio id="bgMusic" src="../bg_music.mp3" loop preload="auto"></audio>
+    <audio id="bgMusic" src="../bg_music.mp3" loop preload="auto"></audio>
     
     <script>
         const audio = document.getElementById('bgMusic');
@@ -549,6 +488,117 @@
             document.body.appendChild(bubble);
             setTimeout(() => bubble.remove(), 800);
         });
+
+        // === MEDUSA FLOTANTE (MOVIMIENTO TIPO JELLYFISH) ===
+        (function initFloatingJellyfish() {
+            const jelly = document.getElementById('floatingJellyfish');
+            if (!jelly) return;
+
+            let jx = Math.max(60, window.innerWidth * 0.18);
+            let jy = Math.max(100, window.innerHeight * 0.65);
+            let jvx = 0.4;
+            let jvy = -0.8;
+            let targetX = window.innerWidth * 0.75;
+            let targetY = window.innerHeight * 0.25;
+            let pulseTimer = 0;
+            let pulseDuration = 135;
+            let currentAngle = 0;
+            let targetAngle = 0;
+            let lastJellyTime = performance.now();
+
+            function pickNewTarget() {
+                const pad = 70;
+                const w = Math.max(300, window.innerWidth);
+                const h = Math.max(300, window.innerHeight);
+                targetX = pad + Math.random() * (w - pad * 2);
+                targetY = pad + Math.random() * (h - pad * 2);
+            }
+
+            function spawnJellyBubble(x, y) {
+                if (document.hidden) return;
+                const b = document.createElement('div');
+                b.className = 'cursor-bubble';
+                b.style.left = (x + 26 + (Math.random() * 14 - 7)) + 'px';
+                b.style.top = (y + 48 + (Math.random() * 8 - 4)) + 'px';
+                const size = Math.random() * 6 + 4;
+                b.style.width = size + 'px';
+                b.style.height = size + 'px';
+                document.body.appendChild(b);
+                setTimeout(() => b.remove(), 800);
+            }
+
+            function animateJellyfish(now) {
+                let dt = (now - lastJellyTime) / 16.666;
+                lastJellyTime = now;
+                if (dt > 2.5 || dt <= 0 || isNaN(dt)) dt = 1.0;
+
+                pulseTimer += dt;
+                if (pulseTimer >= pulseDuration) {
+                    pulseTimer = 0;
+                    pulseDuration = 125 + Math.random() * 35;
+
+                    const dist = Math.hypot(targetX - jx, targetY - jy);
+                    if (dist < 140 || Math.random() < 0.25) {
+                        pickNewTarget();
+                    }
+
+                    const dx = targetX - jx;
+                    const dy = targetY - jy;
+                    const horizDir = Math.max(-1.6, Math.min(1.6, dx * 0.009)) + (Math.random() - 0.5) * 0.5;
+                    const vertThrust = dy < 0 ? -(1.9 + Math.random() * 0.55) : -(0.85 + Math.random() * 0.35);
+
+                    jvx += horizDir;
+                    jvy = vertThrust;
+                    targetAngle = Math.max(-25, Math.min(25, jvx * 14));
+
+                    if (Math.random() < 0.65) {
+                        spawnJellyBubble(jx, jy);
+                    }
+                }
+
+                const phase = pulseTimer / pulseDuration;
+                let scaleX = 1.0;
+                let scaleY = 1.0;
+                if (phase < 0.28) {
+                    const s = Math.sin((phase / 0.28) * Math.PI);
+                    scaleX = 1.0 - 0.16 * s;
+                    scaleY = 1.0 + 0.18 * s;
+                } else if (phase < 0.68) {
+                    const s2 = Math.sin(((phase - 0.28) / 0.40) * Math.PI);
+                    scaleX = 1.0 + 0.09 * s2;
+                    scaleY = 1.0 - 0.08 * s2;
+                } else {
+                    const s3 = Math.sin(((phase - 0.68) / 0.32) * Math.PI);
+                    scaleX = 1.0 - 0.02 * s3;
+                    scaleY = 1.0 + 0.02 * s3;
+                }
+
+                jvx *= Math.pow(0.985, dt);
+                jvy *= Math.pow(0.975, dt);
+                jvy += 0.018 * dt;
+                if (jvy > 0.75) jvy = 0.75;
+
+                const waveX = Math.sin(now * 0.0022) * 0.25;
+                jx += (jvx + waveX) * dt;
+                jy += jvy * dt;
+
+                const maxW = Math.max(100, window.innerWidth - 70);
+                const maxH = Math.max(100, window.innerHeight - 75);
+                if (jx < 15) { jx = 15; jvx = Math.abs(jvx) * 0.8 + 0.4; targetX = window.innerWidth * 0.7; }
+                if (jx > maxW) { jx = maxW; jvx = -Math.abs(jvx) * 0.8 - 0.4; targetX = window.innerWidth * 0.3; }
+                if (jy < 15) { jy = 15; jvy = 0.4; targetY = window.innerHeight * 0.75; }
+                if (jy > maxH) { jy = maxH; jvy = -1.6; targetY = window.innerHeight * 0.25; }
+
+                const wobble = Math.sin(now * 0.003) * 4;
+                currentAngle += ((targetAngle + wobble) - currentAngle) * 0.08 * dt;
+
+                jelly.style.transform = "translate3d(" + jx.toFixed(1) + "px, " + jy.toFixed(1) + "px, 0) rotate(" + currentAngle.toFixed(1) + "deg) scale(" + scaleX.toFixed(3) + ", " + scaleY.toFixed(3) + ")";
+
+                requestAnimationFrame(animateJellyfish);
+            }
+
+            requestAnimationFrame(animateJellyfish);
+        })();
     
         
         let fishImg = new Image();
@@ -719,7 +769,7 @@
                 <canvas id="flappyCanvas" width="376" height="446" onmousedown="if(!isGameOver && document.getElementById('flappyStart').style.display == 'none') bird.flap();" ontouchstart="if(!isGameOver && document.getElementById('flappyStart').style.display == 'none') { bird.flap(); event.preventDefault(); }"></canvas>
                 
                 <div id="flappyStart" style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); text-align:center; font-family:'VT323',monospace; font-size:24px; color:white; text-shadow:2px 2px 0 #000; cursor:pointer;" onclick="startFlappy()" ontouchstart="startFlappy()">
-                    CLICK PARA JUGAR<br><span style="font-size:16px;">(Presiona ESPACIO o CLIC para saltar)</span>
+                    CLICK PARA JUGAR<br><span style="font-size:16px;">(Presiona ESPACIO o TOCA para saltar)</span>
                 </div>
                 
                 <div id="flappyGameOver" style="display:none; position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); text-align:center; font-family:'VT323',monospace; font-size:32px; color:#ff4444; text-shadow:2px 2px 0 #000; cursor:pointer;" onclick="startFlappy()" ontouchstart="startFlappy()">

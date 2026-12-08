@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reporte DOF — 2026-10-12</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
@@ -78,6 +78,19 @@
         }
         .corner-gif-right:hover {
             transform: translateY(-10px);
+        }
+        .floating-jellyfish {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 58px;
+            height: auto;
+            image-rendering: pixelated;
+            pointer-events: none;
+            z-index: 9998;
+            filter: drop-shadow(0 0 8px rgba(80, 210, 255, 0.55));
+            will-change: transform;
+            transform-origin: 50% 38%;
         }
         
         /* XP Window Frame */
@@ -249,7 +262,7 @@
             font-size: 20px;
         }
 
-                /* Responsive Mobile Styles */
+        /* Responsive Mobile Styles */
         @media (max-width: 768px) {
             .window-frame {
                 zoom: 1;
@@ -323,35 +336,15 @@
                 <h1>Reporte Diario</h1>
                 <div class="date">12 de octubre de 2026</div>
                 <div style="font-family: 'VT323', monospace; font-size: 16px; color: #666; text-align: center; margin-bottom: 10px;">
-                    * Incluye edición Matutina y Vespertina de hoy, y Vespertina del día hábil anterior.
+                    * Incluye DOF Federal (Matutina, Vespertina y Vespertina del día hábil anterior) y Periódico Oficial de Q.Roo (POE).
                 </div>
                 <div class="stats-row">
-                    <div class="stat alta"><div class="pixel-circle red"></div> 2 alta</div>
+                    <div class="stat alta"><div class="pixel-circle red"></div> 1 alta</div>
                     <div class="stat media"><div class="pixel-circle blue"></div> 0 media</div>
-                    <div class="stat total"><div class="pixel-art icon-star"></div> 2 total</div>
+                    <div class="stat total"><div class="pixel-art icon-star"></div> 1 total</div>
                 </div>
             </div>
             
-            <details class="accordion" style="background: #fff0f0;">
-              <summary>
-                <div class="acc-header">
-                    <div class="pixel-circle red"></div>
-                    <div class="acc-title-area">
-                        <span class="acc-badge" style="background:#ff0000;">SCJN</span><span class="acc-badge" style="background:#555; margin-left:5px;">General 12/10/2026</span>
-                        <strong class="acc-title" style="color: #ff0000; display: block; margin-top: 4px;">SCJN: Invalidez de cobros municipales por infraestructura de telecomunicaciones en Hidalgo</strong>
-                    </div>
-                </div>
-              </summary>
-              <div class="acc-body" style="border-left: 2px dashed #ff0000; font-family: 'VT323', monospace; font-size: 18px;">
-                <div class="acc-meta">
-                    <span><strong>Dependencia:</strong> UNICA SECCION</span><br>
-                    <span><strong>Materias:</strong> Derecho Constitucional, Telecomunicaciones, Derecho Municipal, Hacienda Pública</span>
-                </div>
-                <p class="acc-summary">La SCJN declaró la invalidez de cobros específicos por licencias de construcción de infraestructura de telecomunicaciones en la Ley de Ingresos del Municipio de Yahualica, Hidalgo. La sentencia reafirma la competencia exclusiva de la Federación en materia de telecomunicaciones, al considerar que la norma municipal invadía el ámbito federal.</p>
-                <ul><li>Sentencia de la SCJN en Controversia Constitucional 191/2026.</li><li>Declara la invalidez de porciones del artículo 26 de la Ley de Ingresos para el Municipio de Yahualica, Hidalgo, para el Ejercicio Fiscal 2026.</li><li>Establece que los cobros municipales por licencias de construcción de antenas de telecomunicaciones invaden la competencia federal.</li><li>Reafirma la competencia federal en telecomunicaciones según los artículos 6, apartado B, 28 y 73, fracción XVII, de la Constitución Federal.</li></ul>
-                <a href="https://www.dof.gob.mx//nota_detalle.php?codigo=5800944&fecha=12/10/2026" target="_blank" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Leer en el DOF →</a>
-              </div>
-            </details>
             
             <details class="accordion" style="background: #fff0f0;">
               <summary>
@@ -370,7 +363,7 @@
                 </div>
                 <p class="acc-summary">Este Acuerdo modifica la jurisdicción territorial de varias aduanas y secciones aduaneras en México, incluyendo las de Cancún y Progreso en Quintana Roo. Busca optimizar operaciones aduaneras y facilitar el cumplimiento de obligaciones tributarias para importación y exportación de mercancías.</p>
                 <ul><li>Modificación de la circunscripción territorial de aduanas y secciones aduaneras</li><li>Reasignación de municipios y secciones aduaneras en Chiapas, Tabasco, Oaxaca, Quintana Roo y Tamaulipas</li><li>Impacto directo en las Aduanas de Cancún y Progreso, afectando municipios de Quintana Roo como Tulum, Cozumel y Puerto Morelos</li><li>Objetivo: optimizar operaciones aduaneras y facilitar el cumplimiento de obligaciones tributarias</li></ul>
-                <a href="https://www.dof.gob.mx//nota_detalle.php?codigo=5800920&fecha=09/10/2026" target="_blank" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Leer en el DOF →</a>
+                <a href="https://www.dof.gob.mx//nota_detalle.php?codigo=5800920&amp;fecha=09/10/2026" target="_blank" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Leer en el DOF →</a>
               </div>
             </details>
             
@@ -388,8 +381,9 @@
     <a href="https://bonaisdemole.neocities.org" target="_blank">
         <img src="../rofa_cat.gif" class="corner-gif-right" alt="cute cat anim">
     </a>
+    <img src="../jellyfish.png" id="floatingJellyfish" class="floating-jellyfish" alt="medusa flotante">
 
-            <audio id="bgMusic" src="../bg_music.mp3" loop preload="auto"></audio>
+    <audio id="bgMusic" src="../bg_music.mp3" loop preload="auto"></audio>
     
     <script>
         const audio = document.getElementById('bgMusic');
@@ -452,6 +446,117 @@
             document.body.appendChild(bubble);
             setTimeout(() => bubble.remove(), 800);
         });
+
+        // === MEDUSA FLOTANTE (MOVIMIENTO TIPO JELLYFISH) ===
+        (function initFloatingJellyfish() {
+            const jelly = document.getElementById('floatingJellyfish');
+            if (!jelly) return;
+
+            let jx = Math.max(60, window.innerWidth * 0.18);
+            let jy = Math.max(100, window.innerHeight * 0.65);
+            let jvx = 0.4;
+            let jvy = -0.8;
+            let targetX = window.innerWidth * 0.75;
+            let targetY = window.innerHeight * 0.25;
+            let pulseTimer = 0;
+            let pulseDuration = 135;
+            let currentAngle = 0;
+            let targetAngle = 0;
+            let lastJellyTime = performance.now();
+
+            function pickNewTarget() {
+                const pad = 70;
+                const w = Math.max(300, window.innerWidth);
+                const h = Math.max(300, window.innerHeight);
+                targetX = pad + Math.random() * (w - pad * 2);
+                targetY = pad + Math.random() * (h - pad * 2);
+            }
+
+            function spawnJellyBubble(x, y) {
+                if (document.hidden) return;
+                const b = document.createElement('div');
+                b.className = 'cursor-bubble';
+                b.style.left = (x + 26 + (Math.random() * 14 - 7)) + 'px';
+                b.style.top = (y + 48 + (Math.random() * 8 - 4)) + 'px';
+                const size = Math.random() * 6 + 4;
+                b.style.width = size + 'px';
+                b.style.height = size + 'px';
+                document.body.appendChild(b);
+                setTimeout(() => b.remove(), 800);
+            }
+
+            function animateJellyfish(now) {
+                let dt = (now - lastJellyTime) / 16.666;
+                lastJellyTime = now;
+                if (dt > 2.5 || dt <= 0 || isNaN(dt)) dt = 1.0;
+
+                pulseTimer += dt;
+                if (pulseTimer >= pulseDuration) {
+                    pulseTimer = 0;
+                    pulseDuration = 125 + Math.random() * 35;
+
+                    const dist = Math.hypot(targetX - jx, targetY - jy);
+                    if (dist < 140 || Math.random() < 0.25) {
+                        pickNewTarget();
+                    }
+
+                    const dx = targetX - jx;
+                    const dy = targetY - jy;
+                    const horizDir = Math.max(-1.6, Math.min(1.6, dx * 0.009)) + (Math.random() - 0.5) * 0.5;
+                    const vertThrust = dy < 0 ? -(1.9 + Math.random() * 0.55) : -(0.85 + Math.random() * 0.35);
+
+                    jvx += horizDir;
+                    jvy = vertThrust;
+                    targetAngle = Math.max(-25, Math.min(25, jvx * 14));
+
+                    if (Math.random() < 0.65) {
+                        spawnJellyBubble(jx, jy);
+                    }
+                }
+
+                const phase = pulseTimer / pulseDuration;
+                let scaleX = 1.0;
+                let scaleY = 1.0;
+                if (phase < 0.28) {
+                    const s = Math.sin((phase / 0.28) * Math.PI);
+                    scaleX = 1.0 - 0.16 * s;
+                    scaleY = 1.0 + 0.18 * s;
+                } else if (phase < 0.68) {
+                    const s2 = Math.sin(((phase - 0.28) / 0.40) * Math.PI);
+                    scaleX = 1.0 + 0.09 * s2;
+                    scaleY = 1.0 - 0.08 * s2;
+                } else {
+                    const s3 = Math.sin(((phase - 0.68) / 0.32) * Math.PI);
+                    scaleX = 1.0 - 0.02 * s3;
+                    scaleY = 1.0 + 0.02 * s3;
+                }
+
+                jvx *= Math.pow(0.985, dt);
+                jvy *= Math.pow(0.975, dt);
+                jvy += 0.018 * dt;
+                if (jvy > 0.75) jvy = 0.75;
+
+                const waveX = Math.sin(now * 0.0022) * 0.25;
+                jx += (jvx + waveX) * dt;
+                jy += jvy * dt;
+
+                const maxW = Math.max(100, window.innerWidth - 70);
+                const maxH = Math.max(100, window.innerHeight - 75);
+                if (jx < 15) { jx = 15; jvx = Math.abs(jvx) * 0.8 + 0.4; targetX = window.innerWidth * 0.7; }
+                if (jx > maxW) { jx = maxW; jvx = -Math.abs(jvx) * 0.8 - 0.4; targetX = window.innerWidth * 0.3; }
+                if (jy < 15) { jy = 15; jvy = 0.4; targetY = window.innerHeight * 0.75; }
+                if (jy > maxH) { jy = maxH; jvy = -1.6; targetY = window.innerHeight * 0.25; }
+
+                const wobble = Math.sin(now * 0.003) * 4;
+                currentAngle += ((targetAngle + wobble) - currentAngle) * 0.08 * dt;
+
+                jelly.style.transform = "translate3d(" + jx.toFixed(1) + "px, " + jy.toFixed(1) + "px, 0) rotate(" + currentAngle.toFixed(1) + "deg) scale(" + scaleX.toFixed(3) + ", " + scaleY.toFixed(3) + ")";
+
+                requestAnimationFrame(animateJellyfish);
+            }
+
+            requestAnimationFrame(animateJellyfish);
+        })();
     
         
         let fishImg = new Image();
@@ -622,7 +727,7 @@
                 <canvas id="flappyCanvas" width="376" height="446" onmousedown="if(!isGameOver && document.getElementById('flappyStart').style.display == 'none') bird.flap();" ontouchstart="if(!isGameOver && document.getElementById('flappyStart').style.display == 'none') { bird.flap(); event.preventDefault(); }"></canvas>
                 
                 <div id="flappyStart" style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); text-align:center; font-family:'VT323',monospace; font-size:24px; color:white; text-shadow:2px 2px 0 #000; cursor:pointer;" onclick="startFlappy()" ontouchstart="startFlappy()">
-                    CLICK PARA JUGAR<br><span style="font-size:16px;">(Presiona ESPACIO o CLIC para saltar)</span>
+                    CLICK PARA JUGAR<br><span style="font-size:16px;">(Presiona ESPACIO o TOCA para saltar)</span>
                 </div>
                 
                 <div id="flappyGameOver" style="display:none; position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); text-align:center; font-family:'VT323',monospace; font-size:32px; color:#ff4444; text-shadow:2px 2px 0 #000; cursor:pointer;" onclick="startFlappy()" ontouchstart="startFlappy()">

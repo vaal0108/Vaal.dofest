@@ -14,6 +14,7 @@ import locale
 import re
 import time
 import glob
+import unicodedata
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 from bs4 import BeautifulSoup
@@ -165,7 +166,14 @@ def fetch_dof_portada(fecha_objetivo=None):
     ayer = hoy - timedelta(days=dias_restar)
     ayer_str = f"{ayer.day:02d}/{ayer.month:02d}/{ayer.year}"
     ayer_rep_path = os.path.join(BASE_DIR, "Resumenes_Semanales", ayer.strftime("%Y-%m"), f"Resumen_DOF_{ayer.strftime('%Y-%m-%d')}.html")
-    if not os.path.exists(ayer_rep_path):
+    urls_ayer_publicadas = set()
+    if os.path.exists(ayer_rep_path):
+        urls_ayer_publicadas = {
+            _normalizar_url_alerta(a.get('url'))
+            for a in _extraer_alertas_existentes(ayer_rep_path)
+            if a.get('url')
+        }
+    else:
         url_info.append((f"index_111.php?year={ayer.year}&month={ayer.month:02d}&day={ayer.day:02d}&edicion=MAT", "Matutina", ayer_str))
     url_info.append((f"index_111.php?year={ayer.year}&month={ayer.month:02d}&day={ayer.day:02d}&edicion=VES", "Vespertina", ayer_str))
 
@@ -186,6 +194,16 @@ def fetch_dof_portada(fecha_objetivo=None):
             items = _parsear_dof(BeautifulSoup(html_text, 'html.parser'), base_url=base_used)
             logger.info(f"[DOF FEDERAL] {len(items)} publicaciones encontradas en {edicion} ({fecha_pub})")
             if items:
+                if fecha_pub == ayer_str and urls_ayer_publicadas:
+                    antes = len(items)
+                    items = [
+                        it for it in items
+                        if _normalizar_url_alerta(it.get('url')) not in urls_ayer_publicadas
+                    ]
+                    if len(items) < antes:
+                        logger.info(
+                            f"[DOF FEDERAL] Omitidas {antes - len(items)} publicaciones ya reportadas el día hábil anterior ({ayer_str})."
+                        )
                 for it in items:
                     it['fuente'] = 'DOF Federal'
                     it['edicion'] = edicion
@@ -344,7 +362,7 @@ def _leer_portada_qroo(url_portada, tipo_pub, numero):
         r = _http_get(url_portada, timeout=20)
         r.raise_for_status()
         soup = BeautifulSoup(r.text, 'html.parser')
-        texto = " ".join(soup.get_text(separator=' ', strip=True).split())[:6000]
+        texto = " ".join(soup.get_text(separator=' ', strip=True).split())[:15000]
         return texto or f"{tipo_pub} {numero}".strip()
     except Exception as e:
         logger.debug(f"[POE Q.ROO] Error leyendo portada ({numero}): {e}")
@@ -358,27 +376,28 @@ def _coincide_tema(temas, texto):
 
 def _filtrar_contenido_qroo(contenido):
     """Pre-filtro temático rápido sobre el índice/portada del POE Q.Roo."""
+    normas_sustantivas = [
+        'decreto', 'reforma', 'acuerdo', 'reglamento', 'ley', 'bando',
+        'código', 'codigo', 'constitución', 'constitucion',
+    ]
+    solo_avisos = [
+        'edicto', 'aviso notarial', 'sucesión intestamentaria', 'sucesion intestamentaria',
+    ]
     temas_relevantes = [
         'decreto', 'reforma', 'acuerdo', 'reglamento', 'ley', 'norma', 'bando',
-        'código', 'codigo', 'ambiental', 'semarnat', 'zofemat', 'zona federal',
-        'inmobiliario', 'desarrollo', 'fraccionamiento', 'urbanístico', 'urbanistico',
-        'laboral', 'trabajo', 'sindicato', 'lft', 'corporativo', 'corporación',
-        'corporacion', 'mercantil', 'turismo', 'hotelería', 'hoteleria', 'hospedaje',
-        'construcción', 'construccion', 'edificación', 'edificacion', 'tributario',
-        'fiscal', 'sat', 'subsidio', 'subsidios', 'estímulo', 'estimulo',
-        'estímulos', 'estimulos', 'trámite', 'tramite', 'trámites', 'tramites',
-        'perito', 'traductor', 'peritaje', 'traducción', 'traduccion', 'electoral',
-        'judicial', 'penal', 'civil', 'constitucional', 'días inhábiles', 'dias inhabiles',
-    ]
-    temas_irrelevantes = [
-        'glp', 'gas licuado', 'petroleo', 'petróleo',
-        'minería', 'mineria', 'pesca', 'ganadería', 'ganaderia',
-        'aviación', 'aviacion', 'telecomunicaciones',
-        'acuerdo bilateral', 'tratado internacional',
-        'cuota compensatoria', 'placa de acero', 'acero en rollo',
+        'código', 'codigo', 'constitución', 'constitucion', 'ambiental', 'semarnat',
+        'zofemat', 'zona federal', 'inmobiliario', 'desarrollo', 'fraccionamiento',
+        'urbanístico', 'urbanistico', 'laboral', 'trabajo', 'sindicato', 'lft',
+        'corporativo', 'corporación', 'corporacion', 'mercantil', 'turismo',
+        'hotelería', 'hoteleria', 'hospedaje', 'construcción', 'construccion',
+        'edificación', 'edificacion', 'tributario', 'fiscal', 'sat', 'subsidio',
+        'subsidios', 'estímulo', 'estimulo', 'estímulos', 'estimulos', 'trámite',
+        'tramite', 'trámites', 'tramites', 'perito', 'traductor', 'peritaje',
+        'traducción', 'traduccion', 'electoral', 'judicial', 'penal', 'civil',
+        'constitucional', 'notariado', 'notarial',
     ]
     texto_bajo = (contenido or "").lower()
-    if _coincide_tema(temas_irrelevantes, texto_bajo):
+    if _coincide_tema(solo_avisos, texto_bajo) and not _coincide_tema(normas_sustantivas, texto_bajo):
         return False
     if _coincide_tema(temas_relevantes, texto_bajo):
         return True
@@ -441,7 +460,7 @@ def _descargar_pdf_qroo(url_pdf, max_paginas=5):
     return texto or None
 
 
-def fetch_periodico_qroo(resumenes_dir, fecha_objetivo=None, max_filas=10):
+def fetch_periodico_qroo(resumenes_dir, fecha_objetivo=None, max_filas=25):
     """Extrae ediciones recientes no procesadas de http://po.segob.qroo.gob.mx/sitiopo/."""
     items = []
     url_base = "http://po.segob.qroo.gob.mx/sitiopo/"
@@ -558,6 +577,141 @@ def fetch_periodico_qroo(resumenes_dir, fecha_objetivo=None, max_filas=10):
         logger.warning(f"[POE Q.ROO] Error consultando el POE: {e}")
 
     return items
+
+# ==========================================
+# 2C. GUARDARRAÍLES DETERMINISTAS
+# ==========================================
+def _sin_acentos(texto):
+    nfd = unicodedata.normalize("NFD", (texto or "").lower())
+    return "".join(ch for ch in nfd if unicodedata.category(ch) != "Mn")
+
+
+_QROO_RE = re.compile(
+    r'\b(?:'
+    r'quintana\s+roo|q\.?\s*roo|quintanarroense|ieqroo|satq|'
+    r'cancun|chetumal|playa\s+del\s+carmen|solidaridad|tulum|cozumel|'
+    r'isla\s+mujeres|bacalar|puerto\s+morelos|felipe\s+carrillo\s+puerto|'
+    r'jose\s+maria\s+morelos|othon\s+p\.?\s+blanco|'
+    r'vigesimo\s+septimo\s+circuito|27o\.?\s+circuito'
+    r')\b'
+)
+_QROO_HOMONIMOS_RE = re.compile(r'\b(?:benito\s+juarez|lazaro\s+cardenas)\b')
+_QROO_HOMONIMOS_EXCL_RE = re.compile(r'\b(?:alcaldia|ciudad\s+de\s+mexico|cdmx|michoacan|oaxaca)\b')
+
+_NO_PROPIO_MPIO = (
+    r'benito\s+juarez|solidaridad|tulum|othon|cozumel|isla\s+mujeres|'
+    r'bacalar|puerto\s+morelos|felipe\s+carrillo|jose\s+maria|lazaro\s+cardenas|'
+    r'que|las|los|una|uno|este|esta|cada|todo|toda|cualquier|otro|otra|'
+    r'dicho|suyo|origen|domicilio|residencia|ubicacion|acuerdo|conformidad|'
+    r'referencia|turno|nuevo|alta|baja|mexico|pais|procedencia'
+)
+
+_OTROS_ESTADOS_RE = re.compile(
+    r'(?:'
+    r'\baguascalientes\b|\bbaja\s+california(?:\s+sur)?\b|\bcampeche\b|\bchiapas\b|'
+    r'\bchihuahua\b|\bcoahuila\b|\bcolima\b|\bdurango\b|\bestado\s+de\s+mexico\b|'
+    r'\bedomex\b|\bguanajuato\b|(?<!vicente\s)\bguerrero\b|(?<!miguel\s)\bhidalgo\b|'
+    r'\bjalisco\b|\bmichoacan\b|(?<!puerto\s)(?<!maria\s)\bmorelos\b(?!\s+y\s+pavon)|'
+    r'\bnayarit\b|\bnuevo\s+leon\b|\boaxaca\b|\bpuebla\b|\bqueretaro\b|'
+    r'\bsan\s+luis\s+potosi\b|\bsinaloa\b|\bsonora\b|\btabasco\b|\btamaulipas\b|'
+    r'\btlaxcala\b|\bveracruz\b|\byucatan\b|\bzacatecas\b|'
+    r'\bcdmx\b|\balcaldia\s+(?!correspondiente|respectiva|competente)[a-z]{3,}\b|'
+    r'\b(?:de\s+la|gobierno\s+de\s+la|congreso\s+de\s+la|jefatura\s+de\s+gobierno\s+de\s+la)\s+ciudad\s+de\s+mexico\b|'
+    r'\b(?:ley\s+de\s+(?:ingresos|hacienda)\s+(?:del\s+)?municipio\s+de|'
+    rf'municipio\s+de\s+(?!{_NO_PROPIO_MPIO})[a-z]{{3,}})\b'
+    r')'
+)
+
+_RUIDO_TITULO_RE = re.compile(
+    r'(?:'
+    r'\bdias?\s+inhabil(?:es)?\b|'
+    r'\bdias?\s+habiles\s+e\s+inhabiles\b|'
+    r'\bperiodo\s+vacacional\b|\bvacaciones\s+generales\b|'
+    r'\bsuspension\s+de\s+(?:plazos|labores|terminos|actividades)\b|'
+    r'\bcomision\s+de\s+receso\b|\bperiodo\s+de\s+receso\b|'
+    r'\bcalendario\s+(?:anual\s+|mensual\s+)?de\s+(?:labores|sesiones|dias|ingresos|pronostico)\b|'
+    r'\bcalendario\s+mensual\s+del\s+pronostico\b|'
+    r'\bincorporacion\s+(?:de\s+(?:diversas\s+)?autoridades\s+)?a\s+(?:la\s+|los\s+modelos\s+de\s+)?interconexion\b|'
+    r'\bimportes?\s+maximos?\b.*\b(?:rentas|arrendamiento)\b|'
+    r'\bincremento\s+de\s+rentas\s+de\s+bienes\s+nacionales\b|'
+    r'\basignacion\s+de\s+tiempos\s+en\s+radio\s+y\s+television\b|'
+    r'\bverificacion\s+(?:aleatoria\s+)?(?:de\s+declaraciones\s+)?patrimonial(?:es)?\b|'
+    r'\bcomisiones\s+y\s+secretarias\s+ejecutivas\b|\breforma\s+de\s+comisiones\s+y\s+nombramientos\b|'
+    r'\bdesignacion\s+de\s+presidencias\s+y\s+consejerias\b|'
+    r'\bestimulos?\s+fiscales?\b.*\b(?:gasolinas?|combustibles?|ieps\s+combustibles?|frontera)\b|'
+    r'\bvolumenes\s+(?:de\s+)?captura\b|\bpelagicos\b|'
+    r'\bexpropiacion\b|'
+    r'\bcancelacion\s+(?:de\s+)?autorizacion\b.*\bconsul\b|'
+    r'\bproy-nom\b|\brespuestas\s+a\s+(?:los\s+)?comentarios\b|'
+    r'\b(?:tfja:\s*)?inicio\s+de\s+(?:operaciones|funciones|salas)\b|'
+    r'\bestatuto\s+organico\s+de\s+pemex\b|'
+    r'\bpadron\s+de\s+sujetos\s+obligados\b|'
+    r'\btopes?\s+(?:maximos?\s+)?de\s+gastos\s+de\s+precampana\b|'
+    r'\bfondo\s+para\s+el\s+mejoramiento\s+de\s+la\s+procuracion\b|'
+    r'\bnumeros\s+de\s+identificacion\s+comercial\b|\b\(nico\)\b|'
+    r'\bprecios\s+estimados\b.*\bvehiculos\s+usados\b|'
+    r'\basignacion\s+de\s+recursos\s+paibim\b|\breasignacion\s+de\s+recursos\b|'
+    r'\bnom[\s-].*semarnat.*residuos\s+mineros\b'
+    r')'
+)
+
+_RUIDO_COMPLETO_RE = re.compile(
+    r'\bdeclar[ae]\s+(?:el\s+dia\b|\d{1,2}\s+de\s+[a-z]+\b).*?\bcomo\s+["“]?(?:el\s+)?dia\s+(?:estatal|de\s+la|de\s+los|de\s+las)\b'
+)
+_NORMA_SUSTANTIVA_QROO_RE = re.compile(
+    r'\b(?:codigo\s+penal|codigo\s+civil|constitucion|ley\s+organica|ley\s+del\s+notariado|ley\s+de\s+ingresos|reforma(?:n|s)?\s+(?:diversas|al|a\s+la))\b'
+)
+
+
+def _menciona_quintana_roo(texto):
+    t = _sin_acentos(texto)
+    if _QROO_RE.search(t):
+        return True
+    if _QROO_HOMONIMOS_RE.search(t) and not _QROO_HOMONIMOS_EXCL_RE.search(t):
+        return True
+    return False
+
+
+def _es_de_otro_estado(titulo_oficial, titulo_corto, resumen, fuente="DOF Federal", etiqueta="", ambito_ia=""):
+    if fuente == "POE Quintana Roo" or "segob.qroo.gob.mx" in (titulo_oficial or "").lower():
+        return False
+    if ambito_ia == "Otro Estado o Municipio":
+        return True
+    combinado = _sin_acentos(f"{titulo_oficial} | {titulo_corto} | {resumen}")
+    if _menciona_quintana_roo(combinado):
+        return False
+    if etiqueta == "Reforma Federal" and not _OTROS_ESTADOS_RE.search(_sin_acentos(titulo_corto)):
+        return False
+    return _OTROS_ESTADOS_RE.search(combinado) is not None
+
+
+def _es_ruido_administrativo(titulo_oficial, titulo_corto, resumen=""):
+    solo_titulos = _sin_acentos(f"{titulo_oficial} | {titulo_corto}")
+    if _RUIDO_TITULO_RE.search(solo_titulos):
+        return True
+    combinado = _sin_acentos(f"{titulo_oficial} | {titulo_corto} | {resumen}")
+    if _RUIDO_COMPLETO_RE.search(combinado) and not _NORMA_SUSTANTIVA_QROO_RE.search(combinado):
+        return True
+    return False
+
+
+def _validar_alerta_final(alerta, titulo_oficial=""):
+    titulo_corto = alerta.get('titulo_corto', '')
+    resumen = alerta.get('resumen_estudiantil', '')
+    fuente = alerta.get('fuente', 'DOF Federal')
+    url = alerta.get('url', '')
+    if "segob.qroo.gob.mx" in url:
+        fuente = "POE Quintana Roo"
+    etiqueta = alerta.get('etiqueta_especial', '')
+    ambito_ia = alerta.get('ambito_geografico', '')
+
+    if _es_ruido_administrativo(titulo_oficial, titulo_corto, resumen):
+        logger.info(f"[Guardarraíl] Descartada por ruido administrativo/no jurídica: {titulo_corto or titulo_oficial}")
+        return False
+    if _es_de_otro_estado(titulo_oficial, titulo_corto, resumen, fuente=fuente, etiqueta=etiqueta, ambito_ia=ambito_ia):
+        logger.info(f"[Guardarraíl] Descartada por ámbito de otro estado/municipio fuera de Q.Roo: {titulo_corto or titulo_oficial}")
+        return False
+    return True
 
 # ==========================================
 # 3. PRE-FILTRO REGEX
@@ -691,38 +845,30 @@ def primer_filtro_ia(publicaciones, config, fuente_label=""):
         }
         extracto = p.get('contenido_portada', '')
         if extracto:
-            entry["extracto_portada"] = extracto[:3500]
+            entry["extracto_portada"] = extracto[:12000]
         titulos.append(entry)
     label_txt = f" [{fuente_label}]" if fuente_label else ""
     logger.info(f"[Fase 1{label_txt}] Clasificando {len(titulos)} documentos...")
 
     prompt = f"""
-Eres un jurista y profesor universitario filtrando el Diario Oficial de la Federación (DOF Federal) y el Periódico Oficial del Estado de Quintana Roo (POE Q.Roo) EXCLUSIVAMENTE para ESTUDIANTES DE DERECHO.
-Tu objetivo es seleccionar en este primer filtro los documentos con VERDADERO VALOR O TRASCENDENCIA JURÍDICA (Constitucional, Amparo, Civil, Penal, Administrativo, Laboral, Fiscal, Mercantil, Electoral, Procesal o Judicial) para analizarlos a profundidad en la Fase 2.
+Eres un jurista y profesor universitario filtrando el Diario Oficial de la Federación (DOF Federal) y el Periódico Oficial del Estado de Quintana Roo (POE Q.Roo) EXCLUSIVAMENTE para ESTUDIANTES DE DERECHO EN QUINTANA ROO.
+Tu objetivo es seleccionar únicamente documentos con VERDADERO VALOR FORMATIVO O PRÁCTICO EN DERECHO (Constitucional, Amparo, Civil, Penal, Administrativo, Laboral, Fiscal, Mercantil, Electoral, Procesal o Judicial) cuyo ámbito sea FEDERAL/NACIONAL o de QUINTANA ROO Y SUS 11 MUNICIPIOS.
 
-PASA A FASE 2 SI CUMPLE AL MENOS UNO:
-1. REFORMAS O EXPEDICIÓN DE LEYES FEDERALES que expidan o modifiquen Leyes, Códigos, Reglamentos o la Constitución (incluyendo leyes anuales fundamentales como la Ley de Ingresos de la Federación [LIF] y el Decreto del Presupuesto de Egresos de la Federación [PEF]).
-2. Sentencias de la SCJN (Acciones de Inconstitucionalidad, Controversias Constitucionales o declaratorias generales) sobre LEYES FEDERALES o de Quintana Roo.
-3. Acuerdos Generales, Lineamientos, Reglas o Declaratorias del PODER JUDICIAL FEDERAL (SCJN, CJF, TEPJF, Órgano de Administración Judicial, IFECOM), del TFJA o de la Fiscalía General de la República (FGR, ej. plataformas de denuncia digital o litigio como FISC@NET), así como acuerdos de días inhábiles en actos y procedimientos administrativos federales (CNBV, SABG, SAT, etc.) que afecten plazos o trámites procesales.
-4. TODA publicación con impacto normativo, jurídico o de coordinación sobre QUINTANA ROO: Convenios con Quintana Roo en el DOF, y en el POE Q.Roo: decretos del Congreso local que expidan o reformen leyes/códigos, reglamentos estatales o municipales (ej. Benito Juárez, Tulum, Solidaridad, Othón P. Blanco, Cozumel), acuerdos generales de estímulos/subsidios fiscales, días inhábiles y acuerdos normativos de órganos autónomos locales (IEQROO, Poder Judicial local, Fiscalía). (Descarta en el POE simples actas administrativas internas de sesiones como COPLADEMUN o modificaciones internas al PIA sin efectos normativos hacia particulares).
-5. Publicaciones sobre PERITOS TRADUCTORES y auxiliares de administración de justicia.
-6. MODIFICACIONES a Reglas o Disposiciones de Carácter General de organismos reguladores, fiscales, financieros, de comercio exterior o electorales (ej. Miscelánea Fiscal, Reglas Generales de Comercio Exterior / RGCE, disposiciones de la CNBV/SHCP sobre mercados o proveedores de precios, IMPI, o lineamientos electorales generales del INE sobre cargos de elección popular).
-7. NORMAS OFICIALES MEXICANAS (NOM) definitivas en materia LABORAL o de seguridad y salud en los centros de trabajo (STPS), o que regulen relaciones jurídicas sustantivas.
-8. Decretos presidenciales de trascendencia jurídica general.
+PASA A FASE 2 SOLO SI CUMPLE AL MENOS UNO:
+1. Reformas, adiciones, derogaciones o expedición de la Constitución Política de los Estados Unidos Mexicanos, Leyes Federales, Códigos Federales o Reglamentos de leyes federales (incluyendo leyes anuales fundamentales como la Ley de Ingresos de la Federación [LIF] y el Presupuesto de Egresos de la Federación [PEF]).
+2. Sentencias de fondo o jurisprudencia de la SCJN EXCLUSIVAMENTE cuando la norma impugnada sea una LEY FEDERAL/NACIONAL o una LEY/NORMA DEL ESTADO DE QUINTANA ROO O SUS MUNICIPIOS. (PROHIBIDO pasar sentencias de la SCJN donde la ley impugnada sea una Ley de Ingresos municipal o ley estatal de otro estado como Coahuila, Querétaro, Hidalgo, Guerrero, CDMX, etc., aunque el motivo sea invasión de competencia federal).
+3. Acuerdos Generales del Poder Judicial Federal (SCJN, CJF/OAJ, TEPJF, IFECOM), TFJA o FGR que creen o modifiquen reglas procesales de litigio, competencia nacional o del Vigésimo Séptimo Circuito (Quintana Roo), juicio en línea o criterios de investigación penal.
+4. Publicaciones normativas de QUINTANA ROO Y SUS 11 MUNICIPIOS (Benito Juárez/Cancún, Solidaridad/Playa del Carmen, Tulum, Othón P. Blanco/Chetumal, Cozumel, Isla Mujeres, Bacalar, Puerto Morelos, Felipe Carrillo Puerto, José María Morelos, Lázaro Cárdenas): en el POE Q.Roo decretos que expidan o reformen la Constitución estatal, Códigos, Leyes estatales (ej. Ley del Notariado, Ley Orgánica de la FGE, Ley de Profesiones, Ley de los Municipios), Leyes de Ingresos estatales/municipales, Acuerdos Generales procesales del Poder Judicial local o IEQROO, reglamentos municipales con efectos hacia particulares y acuerdos generales de estímulos/subsidios fiscales locales; en el DOF convenios con Quintana Roo de impacto regulatorio/jurídico real (NO simples reasignaciones presupuestarias o transferencias de subsidios como PAIBIM).
+5. Disposiciones de carácter general sustantivas de reguladores nacionales (Resolución Miscelánea Fiscal, RGCE, reglas sustantivas de STPS y NOM-STPS laborales definitivas, disposiciones sustantivas de Banxico/CNBV/CONSAR/IMPI/IMSS, lineamientos electorales generales sustantivos del INE/TEPJF) y convocatorias nacionales o en Q.Roo de peritos traductores, correduría pública o notariado.
 
 DESCARTA ESTRICTAMENTE EN FASE 1:
-- Avisos de solicitud de registro constitutivo de asociaciones religiosas.
-- Tipo de cambio, TIIE, tasas de interés interbancarias, UDI, INPC.
-- NORMAS OFICIALES MEXICANAS (NOM) médicas, clínicas, sanitarias, de salud, farmacéuticas, alimentos, pesca o metrología (NO laborales), actualizaciones de compendios de medicamentos/insumos para la salud, proyectos PROY-NOM y avisos de consulta pública.
-- Manuales de organización, procedimientos, operación o códigos de conducta internos de dependencias; cambios de domicilio oficial o delegación interna de facultades administrativas.
-- Licitaciones públicas, convocatorias de empleo, avisos de deslinde, nombramientos o expropiaciones aisladas.
-- Fijación de cuotas, volúmenes de captura pesquera, vedas, precios de combustibles o estímulos fiscales particulares en el DOF (pero en el POE de Quintana Roo SÍ pasan acuerdos generales de subsidios/estímulos fiscales o beneficios contributivos para el estado o sus municipios).
-- Programas institucionales o reglas de operación de subsidios sociales/infraestructura en estados distintos a Quintana Roo.
-- Circulares de inhabilitación/sanción, multas, autorizaciones o revocaciones a empresas o proveedores particulares.
-- Convenios de coordinación o sentencias de un ESTADO que NO sea Quintana Roo.
-- Resoluciones del INE sobre un partido político específico o fiscalización individual (pero SÍ pasan lineamientos electorales de carácter general).
+- TODOS los acuerdos o avisos de DÍAS INHÁBILES, calendarios anuales de labores o de sesiones, periodos vacacionales, comisiones de receso y suspensión o habilitación de plazos/labores de cualquier dependencia, tribunal, organismo o delegación (SICT, Infonavit, Salud, PROFECO, PRODECON, CNBV, SABG, SAT, etc.).
+- TODA publicación, sentencia, convenio, delegación, demarcación electoral o acuerdo de competencia territorial referente a OTRO ESTADO, CIUDAD DE MÉXICO (ámbito local) O MUNICIPIOS FUERA DE QUINTANA ROO (ej. Baja California, Coahuila, Querétaro, Puebla, Tlaxcala, Oaxaca, CDMX, Nayarit, Aguascalientes, Tamaulipas, etc.).
+- Organización interna y trámites burocráticos sin valor jurídico formativo: integración de comisiones internas y nombramientos, verificación patrimonial interna de servidores públicos, avisos rutinarios de incorporación a interconexión digital, avisos de simple inicio de funciones, topes de renta de inmuebles gubernamentales (INDAABIN), calendarios mensuales de pronóstico de ingresos, asignación trimestral de tiempos en radio y TV, NICO/precios estimados de vehículos, fideicomisos/fondos internos, convenios meramente presupuestarios o transferencias de recursos.
+- Tipo de cambio, TIIE, UDI, INPC, asociaciones religiosas, licitaciones públicas, convocatorias de empleo, nombramientos, expropiaciones, vedas/cuotas pesqueras, estímulos a gasolinas, NOM técnicas no laborales, compendios médicos, PROY-NOM o sanciones a empresas particulares.
+- En el POE Q.Roo: ediciones que SOLO contengan declaratorias de días conmemorativos ("Día Estatal de...", "Día de la Libertad Religiosa"), edictos judiciales individuales, avisos notariales de sucesiones particulares, reglas de operación de programas asistenciales escolares, calendarios de sesiones, tabuladores internos de cuotas o reglamentos interiores puramente orgánicos sin efectos hacia particulares.
 
-Para publicaciones del POE Quintana Roo, revisa el campo 'extracto_portada' (que contiene el índice completo de esa edición) para decidir si contiene decretos, reglamentos o acuerdos jurídicos relevantes.
+Para publicaciones del POE Quintana Roo, revisa TODO el campo 'extracto_portada' (índice completo): en ediciones mixtas que incluyan varios documentos en el mismo PDF, basta con que AL MENOS UNO sea un decreto de reforma, ley, código, reglamento municipal o Acuerdo General normativo/procesal del Poder Judicial del Estado (ej. lineamientos de solicitudes a la CNBV) o del IEQROO para que ESA edición PASE a Fase 2, aunque también aparezcan tabuladores, reglamentos interiores orgánicos, edictos o avisos notariales.
 
 Devuelve SOLO una lista JSON de números enteros con los 'id' que PASAN (ej. [0, 5, 17]). Si ninguno pasa devuelve [].
 
@@ -814,6 +960,10 @@ def analizar_profundo_uno_por_uno(sobrevivientes, config):
         properties={
             "titulo_corto": types.Schema(type=types.Type.STRING),
             "relevante": types.Schema(type=types.Type.BOOLEAN),
+            "ambito_geografico": types.Schema(
+                type=types.Type.STRING,
+                enum=["Federal / Nacional", "Quintana Roo", "Otro Estado o Municipio"],
+            ),
             "nivel_alerta": types.Schema(type=types.Type.STRING, enum=["Alta", "Media"]),
             "etiqueta_especial": types.Schema(
                 type=types.Type.STRING,
@@ -831,8 +981,8 @@ def analizar_profundo_uno_por_uno(sobrevivientes, config):
             ),
         },
         required=[
-            "titulo_corto", "relevante", "nivel_alerta", "etiqueta_especial",
-            "resumen_estudiantil", "materias_relacionadas", "puntos_clave"
+            "titulo_corto", "relevante", "ambito_geografico", "nivel_alerta",
+            "etiqueta_especial", "resumen_estudiantil", "materias_relacionadas", "puntos_clave"
         ],
     )
 
@@ -849,7 +999,7 @@ def analizar_profundo_uno_por_uno(sobrevivientes, config):
             texto = portada_txt
             if pdf_txt:
                 texto = f"{portada_txt}\n\n[TEXTO EXTRAIDO DEL PDF]:\n{pdf_txt}"
-            texto_prompt = texto[:18000] if texto else "(Contenido no disponible; evalúa con base en el título y la portada.)"
+            texto_prompt = texto[:24000] if texto else "(Contenido no disponible; evalúa con base en el título y la portada.)"
             if pdf_bytes:
                 texto_prompt = (
                     "[El PDF completo de la edición del POE va adjunto como documento (algunas páginas pueden estar escaneadas). "
@@ -861,47 +1011,45 @@ def analizar_profundo_uno_por_uno(sobrevivientes, config):
             texto_prompt = texto if texto else "(Contenido completo no disponible; evalúa con base en el título oficial y la dependencia.)"
 
         prompt = f"""
-Evalúa esta publicación del Diario Oficial de la Federación (DOF) o del Periódico Oficial del Estado de Quintana Roo (POE Q.Roo) EXCLUSIVAMENTE para ESTUDIANTES DE DERECHO.
-El objetivo es seleccionar únicamente publicaciones con VERDADERO VALOR FORMATIVO O PRÁCTICO EN DERECHO.
+Evalúa esta publicación del Diario Oficial de la Federación (DOF) o del Periódico Oficial del Estado de Quintana Roo (POE Q.Roo) EXCLUSIVAMENTE para ESTUDIANTES DE DERECHO EN QUINTANA ROO.
+El objetivo es seleccionar únicamente publicaciones con VERDADERO VALOR FORMATIVO O PRÁCTICO EN DERECHO cuyo ámbito sea FEDERAL/NACIONAL o de QUINTANA ROO Y SUS 11 MUNICIPIOS.
 
-REGLAS — Marca "relevante": true si cumple AL MENOS UNO:
-1. Es una REFORMA O EXPEDICIÓN DE LEY FEDERAL que expida o modifique una Ley, Código, Reglamento o la Constitución (incluyendo leyes anuales fundamentales como la Ley de Ingresos de la Federación [LIF] y el Presupuesto de Egresos de la Federación [PEF]).
-2. Es una SENTENCIA de la SCJN SOLO SI es sobre una LEY FEDERAL o de Quintana Roo. Si es sobre una ley de otro estado, marca "relevante": false.
-3. Es un Acuerdo, Lineamiento o Declaratoria del PODER JUDICIAL FEDERAL (SCJN, CJF, TEPJF, Órgano de Administración Judicial, IFECOM), TFJA o FGR (ej. plataformas digitales de denuncia/litigio como FISC@NET, interconexión tecnológica, plazos, competencias o reglas procesales), o un acuerdo de días inhábiles en procedimientos administrativos ante reguladores federales (CNBV, SABG, SAT).
-4. Es un tema o convenio específico de QUINTANA ROO (en DOF: Convenios con Q.Roo; en POE Q.Roo: decretos del Congreso local que expidan o reformen leyes/códigos, reglamentos estatales o municipales de Q.Roo, acuerdos generales de subsidios/estímulos fiscales estatales o municipales, días inhábiles y acuerdos normativos de órganos autónomos locales). Los convenios o normas de otros estados que NO son Quintana Roo llevan "relevante": false. (Si la edición del POE solo contiene actas administrativas internas de sesiones como COPLADEMUN o ajustes internos al PIA sin efectos hacia particulares, marca "relevante": false).
-5. Trata sobre PERITOS TRADUCTORES y auxiliares de la justicia.
-6. Es una MODIFICACIÓN A REGLAS O DISPOSICIONES DE CARÁCTER GENERAL (ej. Resolución Miscelánea Fiscal, Reglas Generales de Comercio Exterior / RGCE, disposiciones CNBV/SHCP, reglas de comercio exterior, o lineamientos electorales generales del INE sobre cargos de elección) que creen o modifiquen obligaciones o trámites jurídicos relevantes.
-7. Es una NORMA OFICIAL MEXICANA (NOM) definitiva ÚNICAMENTE SI regula materias de Derecho laboral / seguridad y salud en los centros de trabajo (ej. NOM de la STPS) o Derecho sustantivo general. Si es técnica médica/sanitaria/industrial pura, marca "relevante": false.
-8. Es un DECRETO presidencial relevante jurídicamente (no administrativos menores).
+REGLAS DE ÁMBITO GEOGRÁFICO ("ambito_geografico"):
+- "Federal / Nacional": leyes federales, reglamentos federales, reglas nacionales y acuerdos judiciales/regulatorios con aplicación nacional (o que incluyan al Vigésimo Séptimo Circuito / Quintana Roo).
+- "Quintana Roo": publicaciones del POE Q.Roo o del DOF específicas del Estado de Quintana Roo o alguno de sus 11 municipios (Benito Juárez/Cancún, Solidaridad/Playa del Carmen, Tulum, Othón P. Blanco/Chetumal, Cozumel, Isla Mujeres, Bacalar, Puerto Morelos, Felipe Carrillo Puerto, José María Morelos, Lázaro Cárdenas).
+- "Otro Estado o Municipio": cualquier sentencia (incluso de la SCJN), convenio, delegación, tribunal, juzgado auxiliar, demarcación o norma que recaiga sobre un municipio o estado distinto de Quintana Roo (incluyendo CDMX de ámbito local).
+- SI "ambito_geografico" == "Otro Estado o Municipio", DEBES marcar "relevante": false SIN EXCEPCIÓN (aunque la SCJN haya analizado invasión de competencia federal).
 
-MARCA "relevante": false ESTRICTAMENTE SI (NO ES MATERIA DE DERECHO):
-- Son Normas Oficiales Mexicanas (NOM) médicas, clínicas, hospitalarias, sanitarias, farmacéuticas, alimentos, pesca o metrología (NO laborales).
-- Son Actualizaciones de compendios médicos (Insumos para la salud), cuadros básicos o catálogos administrativos.
-- Son Manuales de organización, operación, servicios, códigos de conducta internos o acuerdos de delegación de facultades internas.
-- Son Avisos de asociaciones religiosas, licitaciones públicas, convocatorias de empleo o nombramientos.
-- Fijan estímulos fiscales particulares de gasolinas/combustibles, tarifas, precios de combustibles, cuotas de captura pesquera o vedas (en cambio, en el POE de Quintana Roo los acuerdos generales de estímulos/beneficios fiscales estatales o municipales sí son relevantes).
-- Son Programas maestros, sectoriales, institucionales o reglas de operación de programas sociales/subsidios en estados distintos a Quintana Roo.
-- Son Proyectos de normas, avisos de consulta pública (PROY-NOM) o respuestas a comentarios.
-- Son resoluciones particulares o antidumping contra empresas o países, circulares de inhabilitación de proveedores, autorizaciones/revocaciones particulares.
-- Son resoluciones del INE sobre un partido político específico o fiscalización individual.
-- La publicación es sobre leyes o convenios de un ESTADO que NO sea Quintana Roo.
-- Son tasas de interés, tipo de cambio, UDI, INPC.
+REGLAS DE RELEVANCIA JURÍDICA — Marca "relevante": true SOLO si cumple ámbito válido Y al menos uno:
+1. REFORMA O EXPEDICIÓN DE CONSTITUCIÓN, LEY O CÓDIGO FEDERAL o Reglamento de ley federal (incluyendo LIF y PEF).
+2. SENTENCIA de la SCJN SOLO SI invalida/interpreta una LEY FEDERAL/NACIONAL o una LEY DE QUINTANA ROO O SUS MUNICIPIOS.
+3. Acuerdo General, Lineamiento o Declaratoria del PODER JUDICIAL FEDERAL (SCJN, CJF/OAJ, TEPJF, IFECOM), TFJA o FGR que cree o modifique reglas procesales sustantivas de litigio, competencia nacional o de Q.Roo, juicio en línea o criterios de investigación penal.
+4. Norma o acuerdo jurídico de QUINTANA ROO Y SUS MUNICIPIOS: en POE Q.Roo decretos del Congreso local que reformen/expidan la Constitución local, Códigos (Penal, Civil, etc.), Leyes estatales (ej. Notariado, Orgánica de FGE, Profesiones, Municipios), Leyes de Ingresos estatales/municipales, Acuerdos Generales procesales del Poder Judicial local o IEQROO, reglamentos municipales con efectos hacia particulares o acuerdos generales de beneficios/estímulos fiscales locales; en DOF convenios regulatorios con Q.Roo (NO simples transferencias de subsidios como PAIBIM).
+   - Nota para ediciones del POE Q.Roo con múltiples documentos (ej. 5, 15 o 25 instrumentos en un extraordinario): basta con que contenga AL MENOS UN instrumento jurídicamente relevante —como reformas a la Constitución local, Códigos o Leyes sustantivas de Q.Roo, reglamentos municipales o un Acuerdo General normativo/procesal del Poder Judicial del Estado (ej. lineamientos de solicitudes a la CNBV)— para marcar "relevante": true. En el resumen y puntos clave describe ÚNICAMENTE los instrumentos jurídicos sustantivos o procesales relevantes, ignorando por completo días conmemorativos, tabuladores de cuotas, reglamentos orgánicos internos, edictos o avisos notariales incluidos en el mismo ejemplar.
+5. PERITOS TRADUCTORES, correduría pública o auxiliares de la justicia nacionales o en Q.Roo.
+6. DISPOSICIÓN DE CARÁCTER GENERAL SUSTANTIVA (Miscelánea Fiscal, RGCE, reglas laborales STPS y NOM-STPS laborales definitivas, reglas sustantivas Banxico/CNBV/CONSAR/IMPI/IMSS, lineamientos electorales generales sustantivos del INE/TEPJF) que cree o cambie derechos u obligaciones jurídicas de alcance nacional.
+
+MARCA "relevante": false ESTRICTAMENTE SI (SIN RELEVANCIA EN DERECHO O FUERA DE Q.ROO):
+- Es un calendario o acuerdo de DÍAS INHÁBILES, periodo vacacional, vacaciones, comisión de receso, calendario de sesiones o suspensión/habilitación de plazos/labores de cualquier dependencia, tribunal o delegación (SICT, Infonavit, Salud, PROFECO, PRODECON, CNBV, SABG, SAT, etc.).
+- Tiene ámbito en OTRO ESTADO, CDMX (ámbito local) o MUNICIPIOS FUERA DE QUINTANA ROO (ej. Baja California, Coahuila, Querétaro, Puebla, Tlaxcala, Oaxaca, CDMX, Nayarit, Aguascalientes, Tamaulipas, etc.), incluidas sentencias de la SCJN sobre leyes estatales/municipales ajenas a Q.Roo y juzgados auxiliares centrados en normas locales de otro estado (ej. Ley de Turismo CDMX).
+- Es organización interna o trámite administrativo rutinario: integración de comisiones internas y nombramientos, verificación patrimonial interna de servidores públicos, avisos de incorporación a interconexión digital, avisos de simple inicio de funciones/salas, topes de renta de inmuebles gubernamentales (INDAABIN), calendarios mensuales de pronóstico de ingresos, asignación trimestral de tiempos en radio/TV, NICO/precios estimados de vehículos, fideicomisos internos o reasignación de recursos (PAIBIM).
+- Son NOM técnicas no laborales, compendios médicos, PROY-NOM, asociaciones religiosas, licitaciones, convocatorias de empleo, nombramientos, expropiaciones, vedas pesqueras, estímulos de gasolinas, tasas/UDI/INPC o sanciones particulares.
+- En el POE Q.Roo la edición SOLO trata de días conmemorativos ("Día Estatal de..."), edictos judiciales individuales, avisos notariales de sucesiones, reglas operativas de programas escolares, calendarios de sesiones, tabuladores de cuotas de agencias o reglamentos internos puramente burocráticos.
 
 NIVEL DE ALERTA:
-- "Alta" SOLO para cambios jurídicos de impacto amplio y directo: reformas a la Constitución o a leyes/códigos federales, sentencias de la SCJN sobre leyes federales, o reglas generales que creen o cambien obligaciones sustantivas para particulares. Un tema relacionado con Quintana Roo o una regla fiscal/administrativa no es automáticamente de alta prioridad.
-- "Media" para medidas administrativas, operativas o procedimentales que no cambien derechos u obligaciones sustantivas: convenios de coordinación (como SEGOB/SECTUR–Quintana Roo), reglamentos municipales o estímulos fiscales locales en el POE Q.Roo, días inhábiles ante autoridades, interconexión tecnológica del Poder Judicial, plataformas digitales de denuncia/trámites, NOM laborales definitivas y acuerdos regulatorios de menor impacto.
-- Si la publicación es relevante pero no satisface claramente los criterios estrictos de "Alta", asigna "Media".
+- "Alta" SOLO para reformas constitucionales o a leyes/códigos federales o de Quintana Roo (incluyendo Código Penal, Código Civil, Constitución local, Ley del Notariado, LIF/PEF), sentencias de la SCJN sobre leyes federales o de Q.Roo, o disposiciones generales sustantivas de amplio impacto.
+- "Media" para acuerdos procesales, reglamentos municipales o estímulos fiscales locales en el POE Q.Roo, convenios regulatorios con Q.Roo, NOM laborales definitivas y acuerdos regulatorios sustantivos menores.
 
 ETIQUETA:
-- "Reforma Federal" si expide o modifica una ley/código federal
-- "SCJN" si es sentencia de Acción de Inconstitucionalidad o Controversia Constitucional
-- "Poder Judicial" si es reforma, acuerdo o declaratoria del Poder Judicial Federal (SCJN, CJF, TEPJF, OAJ, IFECOM)
-- "Quintana Roo" si es específico de ese estado o proviene del POE Quintana Roo
-- "Peritos" si trata de peritos/traductores
-- "Regulatorio" si es miscelánea fiscal, RGCE, CNBV/SHCP, días inhábiles o regla general
+- "Reforma Federal" si expide o modifica la Constitución, una ley o código federal
+- "SCJN" si es sentencia de Acción de Inconstitucionalidad o Controversia Constitucional (solo federal o de Q.Roo)
+- "Poder Judicial" si es acuerdo procesal del Poder Judicial Federal (nacional o Q.Roo)
+- "Quintana Roo" si es específico de ese estado/sus municipios o proviene del POE Quintana Roo
+- "Peritos" si trata de peritos/traductores/correduría pública
+- "Regulatorio" si es miscelánea fiscal, RGCE, regla general financiera/laboral sustantiva
 - "NOM" si es una Norma Oficial Mexicana laboral definitiva
-- "Decreto" si es un decreto presidencial (ej. PEF)
-- "General" para otros temas jurídicos relevantes (FGR, INE general, TFJA, etc.)
+- "Decreto" si es un decreto presidencial sustantivo (ej. PEF)
+- "General" para otros temas jurídicos sustantivos (TFJA, FGR procesal, INE lineamientos generales sustantivos)
 
 Fuente: {fuente}
 Dependencia: {p.get('dependencia', 'General')}
@@ -910,8 +1058,9 @@ Texto: {texto_prompt}
 
 Devuelve JSON exacto:
 {{
-  "titulo_corto": "titulo conciso (si es del POE indica el número de edición, ej. POE Q.Roo Ext. 204: ...)",
+  "titulo_corto": "titulo conciso (si es del POE indica el número de edición, ej. POE Q.Roo Ext. 219: ...)",
   "relevante": true/false,
+  "ambito_geografico": "Federal / Nacional", "Quintana Roo", o "Otro Estado o Municipio",
   "nivel_alerta": "Alta" o "Media",
   "etiqueta_especial": "Reforma Federal", "SCJN", "Poder Judicial", "Quintana Roo", "Peritos", "Regulatorio", "NOM", "Decreto", o "General",
   "resumen_estudiantil": "Max 3 lineas: de qué trata.",
@@ -933,7 +1082,8 @@ Devuelve JSON exacto:
                 data['url']         = p['url']
                 data['edicion']     = p.get('edicion', '')
                 data['fecha_edicion'] = p.get('fecha_edicion', '')
-                alertas.append(data)
+                if _validar_alerta_final(data, titulo_oficial=p.get('titulo', '')):
+                    alertas.append(data)
             time.sleep(1.5)
         except Exception as e:
             errores_ia += 1

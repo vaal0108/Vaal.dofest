@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reporte DOF — 2026-10-09</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
@@ -60,7 +60,7 @@
             bottom: 5px;
             left: 5px;
             z-index: 1000;
-            max-width: 350px;
+            max-width: 150px;
             height: auto;
             transition: transform 0.2s ease-in-out;
         }
@@ -72,17 +72,30 @@
             bottom: 5px;
             right: 5px;
             z-index: 1000;
-            max-width: 350px;
+            max-width: 150px;
             height: auto;
             transition: transform 0.2s ease-in-out;
         }
         .corner-gif-right:hover {
             transform: translateY(-10px);
         }
+        .floating-jellyfish {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 58px;
+            height: auto;
+            image-rendering: pixelated;
+            pointer-events: none;
+            z-index: 9998;
+            filter: drop-shadow(0 0 8px rgba(80, 210, 255, 0.55));
+            will-change: transform;
+            transform-origin: 50% 38%;
+        }
         
         /* XP Window Frame */
         .window-frame {
-            zoom: 1.15;
+            /* zoom removed */
             width: 850px;
             max-width: 100%;
             background: #ece9d8;
@@ -249,7 +262,7 @@
             font-size: 20px;
         }
 
-                /* Responsive Mobile Styles */
+        /* Responsive Mobile Styles */
         @media (max-width: 768px) {
             .window-frame {
                 zoom: 1;
@@ -321,38 +334,17 @@
             <a href="../index.html" class="back-link"><span class="pixel-art icon-star"></span> Regresar</a>
             <div class="page-header">
                 <h1>Reporte Diario</h1>
-                <div class="date">09 de octubre de 2026</div>
+                <div class="date">9 de octubre de 2026</div>
                 <div style="font-family: 'VT323', monospace; font-size: 16px; color: #666; text-align: center; margin-bottom: 10px;">
-                    * Incluye edición Matutina y Vespertina de hoy, y Vespertina del día hábil anterior.
+                    * Incluye DOF Federal (Matutina, Vespertina y Vespertina del día hábil anterior) y Periódico Oficial de Q.Roo (POE).
                 </div>
                 <div class="stats-row">
                     <div class="stat alta"><div class="pixel-circle red"></div> 0 alta</div>
-                    <div class="stat media"><div class="pixel-circle blue"></div> 4 media</div>
-                    <div class="stat total"><div class="pixel-art icon-star"></div> 4 total</div>
+                    <div class="stat media"><div class="pixel-circle blue"></div> 3 media</div>
+                    <div class="stat total"><div class="pixel-art icon-star"></div> 3 total</div>
                 </div>
             </div>
             
-            
-            <details class="accordion" style="background: #f0f8ff;">
-              <summary>
-                <div class="acc-header">
-                    <div class="pixel-circle blue"></div>
-                    <div class="acc-title-area">
-                        <span class="acc-badge" style="background:#0055ea;">Regulatorio</span><span class="acc-badge" style="background:#555; margin-left:5px;">General 09/10/2026</span>
-                        <strong class="acc-title" style="color: #0055ea; display: block; margin-top: 4px;">IMPI: Suspensión de plazos por fuerza mayor</strong>
-                    </div>
-                </div>
-              </summary>
-              <div class="acc-body" style="border-left: 2px dashed #0055ea; font-family: 'VT323', monospace; font-size: 18px;">
-                <div class="acc-meta">
-                    <span><strong>Dependencia:</strong> UNICA SECCION</span><br>
-                    <span><strong>Materias:</strong> Propiedad Industrial, Derecho Administrativo, Procedimiento Administrativo</span>
-                </div>
-                <p class="acc-summary">El Instituto Mexicano de la Propiedad Industrial (IMPI) suspende los plazos para trámites, servicios y procedimientos administrativos el 29 de septiembre de 2026. Esta medida se toma por causa de fuerza mayor, debido a una falla en sus sistemas de pago electrónico, buscando garantizar la seguridad jurídica de los usuarios.</p>
-                <ul><li>Suspensión de plazos en el IMPI</li><li>Aplica a trámites, servicios y procedimientos administrativos</li><li>Motivo: Falla en sistemas de pago electrónico el 29 de septiembre de 2026</li><li>Busca garantizar la seguridad jurídica de los usuarios</li></ul>
-                <a href="https://www.dof.gob.mx//nota_detalle.php?codigo=5800853&fecha=09/10/2026" target="_blank" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Leer en el DOF →</a>
-              </div>
-            </details>
             
             <details class="accordion" style="background: #f0f8ff;">
               <summary>
@@ -371,7 +363,7 @@
                 </div>
                 <p class="acc-summary">Este Acuerdo establece las reglas de carácter general para la tramitación, asignación e integración de claves vehiculares, requeridas por la Ley Federal del Impuesto Sobre Automóviles Nuevos (ISAN). Introduce el Sistema de Claves Vehiculares (SICLAVE) para simplificar los trámites en línea para fabricantes, ensambladoras y distribuidores, sustituyendo disposiciones previas de la Resolución Miscelánea Fiscal.</p>
                 <ul><li>Establece reglas para la tramitación, asignación e integración de claves vehiculares del ISAN.</li><li>Implementa el Sistema de Claves Vehiculares (SICLAVE) para gestionar trámites en línea.</li><li>Simplifica los procedimientos para fabricantes, ensambladoras y distribuidoras de automóviles nuevos.</li><li>Sustituye el Apartado C del Anexo 15 de la Resolución Miscelánea Fiscal.</li></ul>
-                <a href="https://www.dof.gob.mx//nota_detalle.php?codigo=5800730&fecha=08/10/2026" target="_blank" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Leer en el DOF →</a>
+                <a href="https://www.dof.gob.mx//nota_detalle.php?codigo=5800730&amp;fecha=08/10/2026" target="_blank" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Leer en el DOF →</a>
               </div>
             </details>
             
@@ -392,7 +384,7 @@
                 </div>
                 <p class="acc-summary">Convenio entre la Secretaría de Turismo y el Estado de Quintana Roo para coordinar y fortalecer la verificación del cumplimiento de la Ley General de Turismo y NOMs por parte de prestadores de servicios turísticos en la entidad.</p>
                 <ul><li>Coordinación entre SECTUR y Quintana Roo para verificación turística</li><li>Fortalecimiento de atribuciones para verificar prestadores de servicios turísticos</li><li>Asegura el cumplimiento de la Ley General de Turismo y NOMs en Quintana Roo</li></ul>
-                <a href="https://www.dof.gob.mx//nota_detalle.php?codigo=5800735&fecha=08/10/2026" target="_blank" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Leer en el DOF →</a>
+                <a href="https://www.dof.gob.mx//nota_detalle.php?codigo=5800735&amp;fecha=08/10/2026" target="_blank" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Leer en el DOF →</a>
               </div>
             </details>
             
@@ -413,7 +405,7 @@
                 </div>
                 <p class="acc-summary">El IMSS aprueba la simplificación administrativa para que las propuestas de cédulas de determinación de cuotas obrero patronales (EMA y EBA) se entreguen a los empleadores a través del Buzón IMSS. Esta medida facilita la consulta de dichos documentos por parte de los particulares.</p>
                 <ul><li>Aprobación de la entrega de EMA y EBA a través del Buzón IMSS</li><li>Simplificación administrativa para empleadores</li><li>Acceso a propuestas de cédulas de determinación de cuotas obrero patronales</li></ul>
-                <a href="https://www.dof.gob.mx//nota_detalle.php?codigo=5800739&fecha=08/10/2026" target="_blank" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Leer en el DOF →</a>
+                <a href="https://www.dof.gob.mx//nota_detalle.php?codigo=5800739&amp;fecha=08/10/2026" target="_blank" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Leer en el DOF →</a>
               </div>
             </details>
             
@@ -431,8 +423,9 @@
     <a href="https://bonaisdemole.neocities.org" target="_blank">
         <img src="../rofa_cat.gif" class="corner-gif-right" alt="cute cat anim">
     </a>
+    <img src="../jellyfish.png" id="floatingJellyfish" class="floating-jellyfish" alt="medusa flotante">
 
-            <audio id="bgMusic" src="../bg_music.mp3" loop preload="auto"></audio>
+    <audio id="bgMusic" src="../bg_music.mp3" loop preload="auto"></audio>
     
     <script>
         const audio = document.getElementById('bgMusic');
@@ -495,6 +488,117 @@
             document.body.appendChild(bubble);
             setTimeout(() => bubble.remove(), 800);
         });
+
+        // === MEDUSA FLOTANTE (MOVIMIENTO TIPO JELLYFISH) ===
+        (function initFloatingJellyfish() {
+            const jelly = document.getElementById('floatingJellyfish');
+            if (!jelly) return;
+
+            let jx = Math.max(60, window.innerWidth * 0.18);
+            let jy = Math.max(100, window.innerHeight * 0.65);
+            let jvx = 0.4;
+            let jvy = -0.8;
+            let targetX = window.innerWidth * 0.75;
+            let targetY = window.innerHeight * 0.25;
+            let pulseTimer = 0;
+            let pulseDuration = 135;
+            let currentAngle = 0;
+            let targetAngle = 0;
+            let lastJellyTime = performance.now();
+
+            function pickNewTarget() {
+                const pad = 70;
+                const w = Math.max(300, window.innerWidth);
+                const h = Math.max(300, window.innerHeight);
+                targetX = pad + Math.random() * (w - pad * 2);
+                targetY = pad + Math.random() * (h - pad * 2);
+            }
+
+            function spawnJellyBubble(x, y) {
+                if (document.hidden) return;
+                const b = document.createElement('div');
+                b.className = 'cursor-bubble';
+                b.style.left = (x + 26 + (Math.random() * 14 - 7)) + 'px';
+                b.style.top = (y + 48 + (Math.random() * 8 - 4)) + 'px';
+                const size = Math.random() * 6 + 4;
+                b.style.width = size + 'px';
+                b.style.height = size + 'px';
+                document.body.appendChild(b);
+                setTimeout(() => b.remove(), 800);
+            }
+
+            function animateJellyfish(now) {
+                let dt = (now - lastJellyTime) / 16.666;
+                lastJellyTime = now;
+                if (dt > 2.5 || dt <= 0 || isNaN(dt)) dt = 1.0;
+
+                pulseTimer += dt;
+                if (pulseTimer >= pulseDuration) {
+                    pulseTimer = 0;
+                    pulseDuration = 125 + Math.random() * 35;
+
+                    const dist = Math.hypot(targetX - jx, targetY - jy);
+                    if (dist < 140 || Math.random() < 0.25) {
+                        pickNewTarget();
+                    }
+
+                    const dx = targetX - jx;
+                    const dy = targetY - jy;
+                    const horizDir = Math.max(-1.6, Math.min(1.6, dx * 0.009)) + (Math.random() - 0.5) * 0.5;
+                    const vertThrust = dy < 0 ? -(1.9 + Math.random() * 0.55) : -(0.85 + Math.random() * 0.35);
+
+                    jvx += horizDir;
+                    jvy = vertThrust;
+                    targetAngle = Math.max(-25, Math.min(25, jvx * 14));
+
+                    if (Math.random() < 0.65) {
+                        spawnJellyBubble(jx, jy);
+                    }
+                }
+
+                const phase = pulseTimer / pulseDuration;
+                let scaleX = 1.0;
+                let scaleY = 1.0;
+                if (phase < 0.28) {
+                    const s = Math.sin((phase / 0.28) * Math.PI);
+                    scaleX = 1.0 - 0.16 * s;
+                    scaleY = 1.0 + 0.18 * s;
+                } else if (phase < 0.68) {
+                    const s2 = Math.sin(((phase - 0.28) / 0.40) * Math.PI);
+                    scaleX = 1.0 + 0.09 * s2;
+                    scaleY = 1.0 - 0.08 * s2;
+                } else {
+                    const s3 = Math.sin(((phase - 0.68) / 0.32) * Math.PI);
+                    scaleX = 1.0 - 0.02 * s3;
+                    scaleY = 1.0 + 0.02 * s3;
+                }
+
+                jvx *= Math.pow(0.985, dt);
+                jvy *= Math.pow(0.975, dt);
+                jvy += 0.018 * dt;
+                if (jvy > 0.75) jvy = 0.75;
+
+                const waveX = Math.sin(now * 0.0022) * 0.25;
+                jx += (jvx + waveX) * dt;
+                jy += jvy * dt;
+
+                const maxW = Math.max(100, window.innerWidth - 70);
+                const maxH = Math.max(100, window.innerHeight - 75);
+                if (jx < 15) { jx = 15; jvx = Math.abs(jvx) * 0.8 + 0.4; targetX = window.innerWidth * 0.7; }
+                if (jx > maxW) { jx = maxW; jvx = -Math.abs(jvx) * 0.8 - 0.4; targetX = window.innerWidth * 0.3; }
+                if (jy < 15) { jy = 15; jvy = 0.4; targetY = window.innerHeight * 0.75; }
+                if (jy > maxH) { jy = maxH; jvy = -1.6; targetY = window.innerHeight * 0.25; }
+
+                const wobble = Math.sin(now * 0.003) * 4;
+                currentAngle += ((targetAngle + wobble) - currentAngle) * 0.08 * dt;
+
+                jelly.style.transform = "translate3d(" + jx.toFixed(1) + "px, " + jy.toFixed(1) + "px, 0) rotate(" + currentAngle.toFixed(1) + "deg) scale(" + scaleX.toFixed(3) + ", " + scaleY.toFixed(3) + ")";
+
+                requestAnimationFrame(animateJellyfish);
+            }
+
+            requestAnimationFrame(animateJellyfish);
+        })();
     
         
         let fishImg = new Image();
@@ -665,7 +769,7 @@
                 <canvas id="flappyCanvas" width="376" height="446" onmousedown="if(!isGameOver && document.getElementById('flappyStart').style.display == 'none') bird.flap();" ontouchstart="if(!isGameOver && document.getElementById('flappyStart').style.display == 'none') { bird.flap(); event.preventDefault(); }"></canvas>
                 
                 <div id="flappyStart" style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); text-align:center; font-family:'VT323',monospace; font-size:24px; color:white; text-shadow:2px 2px 0 #000; cursor:pointer;" onclick="startFlappy()" ontouchstart="startFlappy()">
-                    CLICK PARA JUGAR<br><span style="font-size:16px;">(Presiona ESPACIO o CLIC para saltar)</span>
+                    CLICK PARA JUGAR<br><span style="font-size:16px;">(Presiona ESPACIO o TOCA para saltar)</span>
                 </div>
                 
                 <div id="flappyGameOver" style="display:none; position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); text-align:center; font-family:'VT323',monospace; font-size:32px; color:#ff4444; text-shadow:2px 2px 0 #000; cursor:pointer;" onclick="startFlappy()" ontouchstart="startFlappy()">
