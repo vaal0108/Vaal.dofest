@@ -1146,6 +1146,313 @@ def migrar_reportes_a_carpetas_mensuales(resumenes_dir):
         except Exception as e:
             logger.error(f"Error al migrar reporte {arch}: {e}")
 
+JS_MEDUSA_INTERACTIVA = """        // === MEDUSA FLOTANTE INTERACTIVA (ARRASTRAR Y PICAR) ===
+        (function initFloatingJellyfish() {
+            const jelly = document.getElementById('floatingJellyfish');
+            if (!jelly) return;
+
+            let jx = Math.max(60, window.innerWidth * 0.18);
+            let jy = Math.max(100, window.innerHeight * 0.65);
+            let jvx = 0.4;
+            let jvy = -0.8;
+            let targetX = window.innerWidth * 0.75;
+            let targetY = window.innerHeight * 0.25;
+            let pulseTimer = 0;
+            let pulseDuration = 135;
+            let currentAngle = 0;
+            let targetAngle = 0;
+            let lastJellyTime = performance.now();
+            let pokeBoost = 0;
+
+            let isDragging = false;
+            let activePointerId = null;
+            let hasDragged = false;
+            let dragStartX = 0;
+            let dragStartY = 0;
+            let dragOffsetX = 0;
+            let dragOffsetY = 0;
+            let lastDragX = 0;
+            let lastDragY = 0;
+            let lastDragTime = 0;
+            let dragVx = 0;
+            let dragVy = 0;
+            let lastDragBubbleTime = 0;
+
+            jelly.addEventListener('dragstart', function(e) {
+                e.preventDefault();
+            });
+
+            function clamp(val, minVal, maxVal) {
+                return Math.max(minVal, Math.min(maxVal, val));
+            }
+
+            function getBounds() {
+                return {
+                    maxW: Math.max(100, window.innerWidth - 70),
+                    maxH: Math.max(100, window.innerHeight - 75)
+                };
+            }
+
+            function pickNewTarget() {
+                const pad = 70;
+                const w = Math.max(300, window.innerWidth);
+                const h = Math.max(300, window.innerHeight);
+                targetX = pad + Math.random() * (w - pad * 2);
+                targetY = pad + Math.random() * (h - pad * 2);
+            }
+
+            function spawnJellyBubble(x, y, burst) {
+                if (document.hidden) return;
+                const b = document.createElement('div');
+                b.className = 'cursor-bubble';
+                const sx = window.scrollX || window.pageXOffset || 0;
+                const sy = window.scrollY || window.pageYOffset || 0;
+                const spreadX = burst ? 30 : 14;
+                const spreadY = burst ? 24 : 8;
+                b.style.left = (x + sx + 28 + (Math.random() * spreadX - spreadX / 2)) + 'px';
+                b.style.top = (y + sy + 46 + (Math.random() * spreadY - spreadY / 2)) + 'px';
+                const size = Math.random() * (burst ? 8 : 6) + 4;
+                b.style.width = size + 'px';
+                b.style.height = size + 'px';
+                document.body.appendChild(b);
+                setTimeout(() => b.remove(), 800);
+            }
+
+            function pokeJellyfish(clientX, clientY) {
+                const centerX = jx + 29;
+                const centerY = jy + 30;
+                let dx = centerX - clientX;
+                let dy = centerY - clientY;
+                let mag = Math.hypot(dx, dy);
+
+                if (mag < 4) {
+                    const ang = Math.random() * Math.PI * 2;
+                    dx = Math.cos(ang);
+                    dy = Math.sin(ang);
+                } else {
+                    dx /= mag;
+                    dy /= mag;
+                }
+
+                // Ligero sesgo ascendente para simular impulso natural de nado
+                dy -= 0.45;
+
+                // Orientar hacia el interior si está cerca de los bordes de la ventana
+                const bounds = getBounds();
+                if (jx < 80) dx = Math.abs(dx) + 0.35;
+                if (jx > bounds.maxW - 80) dx = -(Math.abs(dx) + 0.35);
+                if (jy < 80) dy = Math.abs(dy) + 0.35;
+                if (jy > bounds.maxH - 80) dy = -(Math.abs(dy) + 0.45);
+
+                mag = Math.hypot(dx, dy) || 1;
+                dx /= mag;
+                dy /= mag;
+
+                const speed = 5.8 + Math.random() * 2.0;
+                jvx = dx * speed;
+                jvy = dy * speed;
+
+                pulseTimer = 0;
+                pulseDuration = 85;
+                pokeBoost = 1.0;
+                targetAngle = clamp(jvx * 6.5, -38, 38);
+
+                const pad = 70;
+                targetX = clamp(jx + dx * 260, pad, Math.max(pad, bounds.maxW));
+                targetY = clamp(jy + dy * 220, pad, Math.max(pad, bounds.maxH));
+
+                for (let i = 0; i < 7; i++) {
+                    spawnJellyBubble(jx, jy, true);
+                }
+            }
+
+            jelly.addEventListener('pointerdown', function(e) {
+                if (e.pointerType === 'mouse' && e.button !== 0) return;
+                e.preventDefault();
+                e.stopPropagation();
+
+                isDragging = true;
+                activePointerId = e.pointerId;
+                hasDragged = false;
+                dragStartX = e.clientX;
+                dragStartY = e.clientY;
+                dragOffsetX = e.clientX - jx;
+                dragOffsetY = e.clientY - jy;
+                lastDragX = e.clientX;
+                lastDragY = e.clientY;
+                lastDragTime = performance.now();
+                dragVx = 0;
+                dragVy = 0;
+                pokeBoost = 0.55;
+                jelly.classList.add('is-dragging');
+
+                if (jelly.setPointerCapture) {
+                    try {
+                        jelly.setPointerCapture(e.pointerId);
+                    } catch (err) {}
+                }
+
+                for (let i = 0; i < 2; i++) {
+                    spawnJellyBubble(jx, jy, true);
+                }
+            });
+
+            window.addEventListener('pointermove', function(e) {
+                if (!isDragging || e.pointerId !== activePointerId) return;
+
+                if (!hasDragged && Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 5) {
+                    hasDragged = true;
+                }
+
+                const bounds = getBounds();
+                jx = clamp(e.clientX - dragOffsetX, 10, bounds.maxW);
+                jy = clamp(e.clientY - dragOffsetY, 10, bounds.maxH);
+
+                const now = performance.now();
+                const dtMs = Math.max(8, now - lastDragTime);
+                const instVx = ((e.clientX - lastDragX) / dtMs) * 16.666;
+                const instVy = ((e.clientY - lastDragY) / dtMs) * 16.666;
+                dragVx = dragVx * 0.45 + instVx * 0.55;
+                dragVy = dragVy * 0.45 + instVy * 0.55;
+
+                lastDragX = e.clientX;
+                lastDragY = e.clientY;
+                lastDragTime = now;
+
+                targetAngle = clamp(dragVx * 5.5, -38, 38);
+
+                if (now - lastDragBubbleTime >= 45) {
+                    lastDragBubbleTime = now;
+                    spawnJellyBubble(jx, jy, false);
+                }
+            });
+
+            function finishDrag(e) {
+                if (!isDragging || (e.pointerId !== undefined && e.pointerId !== activePointerId)) return;
+
+                isDragging = false;
+                jelly.classList.remove('is-dragging');
+                if (jelly.releasePointerCapture && activePointerId !== null) {
+                    try {
+                        if (jelly.hasPointerCapture && jelly.hasPointerCapture(activePointerId)) {
+                            jelly.releasePointerCapture(activePointerId);
+                        }
+                    } catch (err) {}
+                }
+                activePointerId = null;
+
+                if (!hasDragged) {
+                    const cx = typeof e.clientX === 'number' ? e.clientX : (jx + 29);
+                    const cy = typeof e.clientY === 'number' ? e.clientY : (jy + 30);
+                    pokeJellyfish(cx, cy);
+                    return;
+                }
+
+                if (performance.now() - lastDragTime > 120) {
+                    dragVx *= 0.2;
+                    dragVy *= 0.2;
+                }
+
+                jvx = clamp(dragVx * 0.85, -9, 9);
+                jvy = clamp(dragVy * 0.85, -9, 9);
+                pulseTimer = 0;
+                pokeBoost = 0.45;
+                targetAngle = clamp(jvx * 6.5, -38, 38);
+                pickNewTarget();
+
+                for (let i = 0; i < 3; i++) {
+                    spawnJellyBubble(jx, jy, true);
+                }
+            }
+
+            window.addEventListener('pointerup', finishDrag);
+            window.addEventListener('pointercancel', finishDrag);
+
+            function animateJellyfish(now) {
+                let dt = (now - lastJellyTime) / 16.666;
+                lastJellyTime = now;
+                if (dt > 2.5 || dt <= 0 || isNaN(dt)) dt = 1.0;
+
+                pokeBoost *= Math.pow(0.90, dt);
+
+                if (!isDragging) {
+                    pulseTimer += dt;
+                    if (pulseTimer >= pulseDuration) {
+                        pulseTimer = 0;
+                        pulseDuration = 125 + Math.random() * 35;
+
+                        const dist = Math.hypot(targetX - jx, targetY - jy);
+                        if (dist < 140 || Math.random() < 0.25) {
+                            pickNewTarget();
+                        }
+
+                        const dx = targetX - jx;
+                        const dy = targetY - jy;
+                        const horizDir = Math.max(-1.6, Math.min(1.6, dx * 0.009)) + (Math.random() - 0.5) * 0.5;
+                        const vertThrust = dy < 0 ? -(1.9 + Math.random() * 0.55) : -(0.85 + Math.random() * 0.35);
+
+                        jvx += horizDir;
+                        jvy = vertThrust;
+                        targetAngle = clamp(jvx * 14, -25, 25);
+
+                        if (Math.random() < 0.65) {
+                            spawnJellyBubble(jx, jy, false);
+                        }
+                    }
+
+                    jvx *= Math.pow(0.985, dt);
+                    jvy *= Math.pow(0.975, dt);
+                    jvy += 0.018 * dt;
+                    if (jvy > 0.75) {
+                        jvy = 0.75 + (jvy - 0.75) * Math.pow(0.92, dt);
+                    }
+
+                    const waveX = Math.sin(now * 0.0022) * 0.25;
+                    jx += (jvx + waveX) * dt;
+                    jy += jvy * dt;
+
+                    const bounds = getBounds();
+                    if (jx < 15) { jx = 15; jvx = Math.abs(jvx) * 0.8 + 0.4; targetX = window.innerWidth * 0.7; }
+                    if (jx > bounds.maxW) { jx = bounds.maxW; jvx = -Math.abs(jvx) * 0.8 - 0.4; targetX = window.innerWidth * 0.3; }
+                    if (jy < 15) { jy = 15; jvy = 0.4; targetY = window.innerHeight * 0.75; }
+                    if (jy > bounds.maxH) { jy = bounds.maxH; jvy = -1.6; targetY = window.innerHeight * 0.25; }
+                }
+
+                const phase = pulseTimer / pulseDuration;
+                let scaleX = 1.0;
+                let scaleY = 1.0;
+                if (phase < 0.28) {
+                    const s = Math.sin((phase / 0.28) * Math.PI);
+                    scaleX = 1.0 - 0.16 * s;
+                    scaleY = 1.0 + 0.18 * s;
+                } else if (phase < 0.68) {
+                    const s2 = Math.sin(((phase - 0.28) / 0.40) * Math.PI);
+                    scaleX = 1.0 + 0.09 * s2;
+                    scaleY = 1.0 - 0.08 * s2;
+                } else {
+                    const s3 = Math.sin(((phase - 0.68) / 0.32) * Math.PI);
+                    scaleX = 1.0 - 0.02 * s3;
+                    scaleY = 1.0 + 0.02 * s3;
+                }
+
+                if (!isDragging && pokeBoost > 0.01) {
+                    scaleX -= 0.14 * pokeBoost;
+                    scaleY += 0.16 * pokeBoost;
+                }
+
+                const wobble = isDragging ? 0 : Math.sin(now * 0.003) * 4;
+                const angleSpeed = isDragging ? 0.22 : 0.08;
+                currentAngle += ((targetAngle + wobble) - currentAngle) * Math.min(1, angleSpeed * dt);
+
+                jelly.style.transform = "translate3d(" + jx.toFixed(1) + "px, " + jy.toFixed(1) + "px, 0) rotate(" + currentAngle.toFixed(1) + "deg) scale(" + scaleX.toFixed(3) + ", " + scaleY.toFixed(3) + ")";
+
+                requestAnimationFrame(animateJellyfish);
+            }
+
+            requestAnimationFrame(animateJellyfish);
+        })();"""
+
+
 def actualizar_dashboard(resumenes_dir):
     migrar_reportes_a_carpetas_mensuales(resumenes_dir)
 
@@ -1412,11 +1719,24 @@ def actualizar_dashboard(resumenes_dir):
             width: 58px;
             height: auto;
             image-rendering: pixelated;
-            pointer-events: none;
+            pointer-events: auto;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-user-drag: none;
+            touch-action: none;
+            cursor: url('cursor/roundyhand.cur'), grab !important;
             z-index: 9998;
             filter: drop-shadow(0 0 8px rgba(80, 210, 255, 0.55));
+            transition: filter 0.15s ease;
             will-change: transform;
             transform-origin: 50% 38%;
+        }}
+        .floating-jellyfish:hover {{
+            filter: drop-shadow(0 0 12px rgba(120, 230, 255, 0.9));
+        }}
+        .floating-jellyfish.is-dragging {{
+            cursor: url('cursor/roundmove.cur'), grabbing !important;
+            filter: drop-shadow(0 0 15px rgba(150, 240, 255, 1));
         }}
         
         /* XP Window Frame */
@@ -2177,7 +2497,7 @@ def actualizar_dashboard(resumenes_dir):
     <a href="https://bonaisdemole.neocities.org" target="_blank">
         <img src="rofa_cat.gif" class="corner-gif-right" alt="cute cat anim">
     </a>
-    <img src="jellyfish.png" id="floatingJellyfish" class="floating-jellyfish" alt="medusa flotante">
+    <img src="jellyfish.png" id="floatingJellyfish" class="floating-jellyfish" alt="medusa flotante" draggable="false" title="¡Arrástrame o pícame!">
 
     <audio id="bgMusic" src="bg_music.mp3" loop preload="auto"></audio>
 
@@ -2339,119 +2659,7 @@ def actualizar_dashboard(resumenes_dir):
             setTimeout(() => bubble.remove(), 800);
         }});
 
-        // === MEDUSA FLOTANTE (MOVIMIENTO TIPO JELLYFISH) ===
-        (function initFloatingJellyfish() {{
-            const jelly = document.getElementById('floatingJellyfish');
-            if (!jelly) return;
-
-            let jx = Math.max(60, window.innerWidth * 0.18);
-            let jy = Math.max(100, window.innerHeight * 0.65);
-            let jvx = 0.4;
-            let jvy = -0.8;
-            let targetX = window.innerWidth * 0.75;
-            let targetY = window.innerHeight * 0.25;
-            let pulseTimer = 0;
-            let pulseDuration = 135;
-            let currentAngle = 0;
-            let targetAngle = 0;
-            let lastJellyTime = performance.now();
-
-            function pickNewTarget() {{
-                const pad = 70;
-                const w = Math.max(300, window.innerWidth);
-                const h = Math.max(300, window.innerHeight);
-                targetX = pad + Math.random() * (w - pad * 2);
-                targetY = pad + Math.random() * (h - pad * 2);
-            }}
-
-            function spawnJellyBubble(x, y) {{
-                if (document.hidden) return;
-                const b = document.createElement('div');
-                b.className = 'cursor-bubble';
-                b.style.left = (x + 26 + (Math.random() * 14 - 7)) + 'px';
-                b.style.top = (y + 48 + (Math.random() * 8 - 4)) + 'px';
-                const size = Math.random() * 6 + 4;
-                b.style.width = size + 'px';
-                b.style.height = size + 'px';
-                document.body.appendChild(b);
-                setTimeout(() => b.remove(), 800);
-            }}
-
-            function animateJellyfish(now) {{
-                let dt = (now - lastJellyTime) / 16.666;
-                lastJellyTime = now;
-                if (dt > 2.5 || dt <= 0 || isNaN(dt)) dt = 1.0;
-
-                pulseTimer += dt;
-                if (pulseTimer >= pulseDuration) {{
-                    pulseTimer = 0;
-                    pulseDuration = 125 + Math.random() * 35;
-
-                    const dist = Math.hypot(targetX - jx, targetY - jy);
-                    if (dist < 140 || Math.random() < 0.25) {{
-                        pickNewTarget();
-                    }}
-
-                    const dx = targetX - jx;
-                    const dy = targetY - jy;
-                    const horizDir = Math.max(-1.6, Math.min(1.6, dx * 0.009)) + (Math.random() - 0.5) * 0.5;
-                    const vertThrust = dy < 0 ? -(1.9 + Math.random() * 0.55) : -(0.85 + Math.random() * 0.35);
-
-                    jvx += horizDir;
-                    jvy = vertThrust;
-                    targetAngle = Math.max(-25, Math.min(25, jvx * 14));
-
-                    if (Math.random() < 0.65) {{
-                        spawnJellyBubble(jx, jy);
-                    }}
-                }}
-
-                const phase = pulseTimer / pulseDuration;
-                let scaleX = 1.0;
-                let scaleY = 1.0;
-                if (phase < 0.28) {{
-                    // Contracción de la campana al impulsarse
-                    const s = Math.sin((phase / 0.28) * Math.PI);
-                    scaleX = 1.0 - 0.16 * s;
-                    scaleY = 1.0 + 0.18 * s;
-                }} else if (phase < 0.68) {{
-                    // Expansión suave al abrirse y planear en el agua
-                    const s2 = Math.sin(((phase - 0.28) / 0.40) * Math.PI);
-                    scaleX = 1.0 + 0.09 * s2;
-                    scaleY = 1.0 - 0.08 * s2;
-                }} else {{
-                    // Flotación tranquila antes del siguiente pulso
-                    const s3 = Math.sin(((phase - 0.68) / 0.32) * Math.PI);
-                    scaleX = 1.0 - 0.02 * s3;
-                    scaleY = 1.0 + 0.02 * s3;
-                }}
-
-                jvx *= Math.pow(0.985, dt);
-                jvy *= Math.pow(0.975, dt);
-                jvy += 0.018 * dt;
-                if (jvy > 0.75) jvy = 0.75;
-
-                const waveX = Math.sin(now * 0.0022) * 0.25;
-                jx += (jvx + waveX) * dt;
-                jy += jvy * dt;
-
-                const maxW = Math.max(100, window.innerWidth - 70);
-                const maxH = Math.max(100, window.innerHeight - 75);
-                if (jx < 15) {{ jx = 15; jvx = Math.abs(jvx) * 0.8 + 0.4; targetX = window.innerWidth * 0.7; }}
-                if (jx > maxW) {{ jx = maxW; jvx = -Math.abs(jvx) * 0.8 - 0.4; targetX = window.innerWidth * 0.3; }}
-                if (jy < 15) {{ jy = 15; jvy = 0.4; targetY = window.innerHeight * 0.75; }}
-                if (jy > maxH) {{ jy = maxH; jvy = -1.6; targetY = window.innerHeight * 0.25; }}
-
-                const wobble = Math.sin(now * 0.003) * 4;
-                currentAngle += ((targetAngle + wobble) - currentAngle) * 0.08 * dt;
-
-                jelly.style.transform = "translate3d(" + jx.toFixed(1) + "px, " + jy.toFixed(1) + "px, 0) rotate(" + currentAngle.toFixed(1) + "deg) scale(" + scaleX.toFixed(3) + ", " + scaleY.toFixed(3) + ")";
-
-                requestAnimationFrame(animateJellyfish);
-            }}
-
-            requestAnimationFrame(animateJellyfish);
-        }})();
+{JS_MEDUSA_INTERACTIVA}
     
         
         // === FLAPPY FISH (MODO TRANQUILO & FRUTIGER AERO) ===
@@ -2982,7 +3190,7 @@ def _normalizar_url_alerta(url):
     return (url or "").replace("https://www.dof.gob.mx", DOF_PRIMARY_BASE).replace(".gob.mx//", ".gob.mx/").strip()
 
 
-def guardar_resumen_estudiante(config, alertas, fecha_corta=None, fecha_larga=None, regenerar=False):
+def guardar_resumen_estudiante(config, alertas, fecha_corta=None, fecha_larga=None, regenerar=False, actualizar_dash=True):
     hoy_mx = ahora_mexico()
     if not fecha_larga:
         fecha_larga = f"{hoy_mx.day} de {MESES_NOMBRES[hoy_mx.month].lower()} de {hoy_mx.year}"
@@ -3003,7 +3211,8 @@ def guardar_resumen_estudiante(config, alertas, fecha_corta=None, fecha_larga=No
                     f"Se omitió sobrescribir {mes_key}/Resumen_DOF_{fecha_corta}.html porque ya contenía "
                     f"{len(prev_alertas)} alertas previas y la corrida actual produjo 0."
                 )
-                actualizar_dashboard(resumenes_dir)
+                if actualizar_dash:
+                    actualizar_dashboard(resumenes_dir)
                 return
             urls_nuevas = {_normalizar_url_alerta(a.get('url')) for a in alertas}
             agregadas = 0
@@ -3166,11 +3375,24 @@ def guardar_resumen_estudiante(config, alertas, fecha_corta=None, fecha_larga=No
             width: 58px;
             height: auto;
             image-rendering: pixelated;
-            pointer-events: none;
+            pointer-events: auto;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-user-drag: none;
+            touch-action: none;
+            cursor: url('../cursor/roundyhand.cur'), grab !important;
             z-index: 9998;
             filter: drop-shadow(0 0 8px rgba(80, 210, 255, 0.55));
+            transition: filter 0.15s ease;
             will-change: transform;
             transform-origin: 50% 38%;
+        }}
+        .floating-jellyfish:hover {{
+            filter: drop-shadow(0 0 12px rgba(120, 230, 255, 0.9));
+        }}
+        .floating-jellyfish.is-dragging {{
+            cursor: url('../cursor/roundmove.cur'), grabbing !important;
+            filter: drop-shadow(0 0 15px rgba(150, 240, 255, 1));
         }}
         
         /* XP Window Frame */
@@ -3440,7 +3662,7 @@ def guardar_resumen_estudiante(config, alertas, fecha_corta=None, fecha_larga=No
     <a href="https://bonaisdemole.neocities.org" target="_blank">
         <img src="../rofa_cat.gif" class="corner-gif-right" alt="cute cat anim">
     </a>
-    <img src="../jellyfish.png" id="floatingJellyfish" class="floating-jellyfish" alt="medusa flotante">
+    <img src="../jellyfish.png" id="floatingJellyfish" class="floating-jellyfish" alt="medusa flotante" draggable="false" title="¡Arrástrame o pícame!">
 
     <audio id="bgMusic" src="../bg_music.mp3" loop preload="auto"></audio>
     
@@ -3506,116 +3728,7 @@ def guardar_resumen_estudiante(config, alertas, fecha_corta=None, fecha_larga=No
             setTimeout(() => bubble.remove(), 800);
         }});
 
-        // === MEDUSA FLOTANTE (MOVIMIENTO TIPO JELLYFISH) ===
-        (function initFloatingJellyfish() {{
-            const jelly = document.getElementById('floatingJellyfish');
-            if (!jelly) return;
-
-            let jx = Math.max(60, window.innerWidth * 0.18);
-            let jy = Math.max(100, window.innerHeight * 0.65);
-            let jvx = 0.4;
-            let jvy = -0.8;
-            let targetX = window.innerWidth * 0.75;
-            let targetY = window.innerHeight * 0.25;
-            let pulseTimer = 0;
-            let pulseDuration = 135;
-            let currentAngle = 0;
-            let targetAngle = 0;
-            let lastJellyTime = performance.now();
-
-            function pickNewTarget() {{
-                const pad = 70;
-                const w = Math.max(300, window.innerWidth);
-                const h = Math.max(300, window.innerHeight);
-                targetX = pad + Math.random() * (w - pad * 2);
-                targetY = pad + Math.random() * (h - pad * 2);
-            }}
-
-            function spawnJellyBubble(x, y) {{
-                if (document.hidden) return;
-                const b = document.createElement('div');
-                b.className = 'cursor-bubble';
-                b.style.left = (x + 26 + (Math.random() * 14 - 7)) + 'px';
-                b.style.top = (y + 48 + (Math.random() * 8 - 4)) + 'px';
-                const size = Math.random() * 6 + 4;
-                b.style.width = size + 'px';
-                b.style.height = size + 'px';
-                document.body.appendChild(b);
-                setTimeout(() => b.remove(), 800);
-            }}
-
-            function animateJellyfish(now) {{
-                let dt = (now - lastJellyTime) / 16.666;
-                lastJellyTime = now;
-                if (dt > 2.5 || dt <= 0 || isNaN(dt)) dt = 1.0;
-
-                pulseTimer += dt;
-                if (pulseTimer >= pulseDuration) {{
-                    pulseTimer = 0;
-                    pulseDuration = 125 + Math.random() * 35;
-
-                    const dist = Math.hypot(targetX - jx, targetY - jy);
-                    if (dist < 140 || Math.random() < 0.25) {{
-                        pickNewTarget();
-                    }}
-
-                    const dx = targetX - jx;
-                    const dy = targetY - jy;
-                    const horizDir = Math.max(-1.6, Math.min(1.6, dx * 0.009)) + (Math.random() - 0.5) * 0.5;
-                    const vertThrust = dy < 0 ? -(1.9 + Math.random() * 0.55) : -(0.85 + Math.random() * 0.35);
-
-                    jvx += horizDir;
-                    jvy = vertThrust;
-                    targetAngle = Math.max(-25, Math.min(25, jvx * 14));
-
-                    if (Math.random() < 0.65) {{
-                        spawnJellyBubble(jx, jy);
-                    }}
-                }}
-
-                const phase = pulseTimer / pulseDuration;
-                let scaleX = 1.0;
-                let scaleY = 1.0;
-                if (phase < 0.28) {{
-                    const s = Math.sin((phase / 0.28) * Math.PI);
-                    scaleX = 1.0 - 0.16 * s;
-                    scaleY = 1.0 + 0.18 * s;
-                }} else if (phase < 0.68) {{
-                    const s2 = Math.sin(((phase - 0.28) / 0.40) * Math.PI);
-                    scaleX = 1.0 + 0.09 * s2;
-                    scaleY = 1.0 - 0.08 * s2;
-                }} else {{
-                    const s3 = Math.sin(((phase - 0.68) / 0.32) * Math.PI);
-                    scaleX = 1.0 - 0.02 * s3;
-                    scaleY = 1.0 + 0.02 * s3;
-                }}
-
-                jvx *= Math.pow(0.985, dt);
-                jvy *= Math.pow(0.975, dt);
-                jvy += 0.018 * dt;
-                if (jvy > 0.75) jvy = 0.75;
-
-                const waveX = Math.sin(now * 0.0022) * 0.25;
-                jx += (jvx + waveX) * dt;
-                jy += jvy * dt;
-
-                const maxW = Math.max(100, window.innerWidth - 70);
-                const maxH = Math.max(100, window.innerHeight - 75);
-                if (jx < 15) {{ jx = 15; jvx = Math.abs(jvx) * 0.8 + 0.4; targetX = window.innerWidth * 0.7; }}
-                if (jx > maxW) {{ jx = maxW; jvx = -Math.abs(jvx) * 0.8 - 0.4; targetX = window.innerWidth * 0.3; }}
-                if (jy < 15) {{ jy = 15; jvy = 0.4; targetY = window.innerHeight * 0.75; }}
-                if (jy > maxH) {{ jy = maxH; jvy = -1.6; targetY = window.innerHeight * 0.25; }}
-
-                const wobble = Math.sin(now * 0.003) * 4;
-                currentAngle += ((targetAngle + wobble) - currentAngle) * 0.08 * dt;
-
-                jelly.style.transform = "translate3d(" + jx.toFixed(1) + "px, " + jy.toFixed(1) + "px, 0) rotate(" + currentAngle.toFixed(1) + "deg) scale(" + scaleX.toFixed(3) + ", " + scaleY.toFixed(3) + ")";
-
-                requestAnimationFrame(animateJellyfish);
-            }}
-
-            requestAnimationFrame(animateJellyfish);
-        }})();
+{JS_MEDUSA_INTERACTIVA}
     
         
         let fishImg = new Image();
@@ -3801,7 +3914,8 @@ def guardar_resumen_estudiante(config, alertas, fecha_corta=None, fecha_larga=No
     with open(file_path, "w", encoding="utf-8") as f:
         f.write(html)
     logger.info(f"Resumen guardado en carpeta mensual: {mes_key}/Resumen_DOF_{fecha_corta}.html")
-    actualizar_dashboard(resumenes_dir)
+    if actualizar_dash:
+        actualizar_dashboard(resumenes_dir)
 
 def main():
     parser = argparse.ArgumentParser(description="Monitor DOF para Estudiantes de Derecho")
