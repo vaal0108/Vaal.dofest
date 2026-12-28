@@ -1530,12 +1530,208 @@ def guardar_resumen_sjf(config, criterios, fecha_corta=None, fecha_larga=None, r
 
 
 # ==========================================
+# 5B. INGESTA AUTOMÁTICA — #ViernesdeTesis (API PÚBLICA BGBG)
+# ==========================================
+_BGBG_STOP_MARKERS = (
+    "tesis publicadas",
+    "suscribete",
+    "consulta el",
+    "comparte esta",
+    "tienes dudas",
+    "contacto",
+    "descarga el",
+)
+
+
+def parsear_html_bgbg(html_content, fecha_post=None, post_url=""):
+    """Extrae jurisprudencias y tesis aisladas del HTML de un post #ViernesdeTesis (bgbg.mx)."""
+    if not html_content:
+        return []
+    soup = BeautifulSoup(html_content, "html.parser")
+    fecha_pub = (fecha_post or "")[:10]
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", fecha_pub):
+        fecha_pub = ""
+
+    elementos = soup.find_all(["h1", "h2", "h3", "h4", "p", "li"])
+    reg_re = re.compile(
+        r"^Registro\s+digital\s*:\s*(\d{5,8})(?:\s*[/|\-–—]\s*Tesis\s*:\s*(.+))?$",
+        re.IGNORECASE,
+    )
+
+    items = []
+    vistos = set()
+    actual = None
+    esperando_meta = False
+
+    def _cerrar_actual():
+        nonlocal actual
+        if not actual:
+            return
+        reg = actual["registro_digital"]
+        if reg not in vistos and (actual["rubro"] or actual["texto_partes"]):
+            vistos.add(reg)
+            texto_final = _limpiar_espacios(" ".join(actual["texto_partes"]))
+            rubro_final = _limpiar_rubro(actual["rubro"]) or _limpiar_rubro(texto_final[:240])
+            tipo_criterio = (
+                "Jurisprudencia"
+                if _es_jurisprudencia(actual["tipo_raw"], actual["clave_tesis"])
+                else "Tesis Aislada"
+            )
+            items.append({
+                "registro_digital": reg,
+                "instancia": _limpiar_espacios(actual["instancia"]),
+                "epoca": "Duodécima Época",
+                "materia": "",
+                "clave_tesis": _limpiar_espacios(actual["clave_tesis"]),
+                "fuente": "BGBG #ViernesdeTesis / SJF",
+                "tipo_raw": _limpiar_espacios(actual["tipo_raw"]),
+                "tipo_criterio": tipo_criterio,
+                "rubro": rubro_final,
+                "hechos": "",
+                "criterio_juridico": "",
+                "justificacion": "",
+                "texto": texto_final or rubro_final,
+                "precedentes": post_url or "",
+                "fecha_publicacion": fecha_pub,
+                "url": _construir_url_sjf(reg),
+                "_fuente_auto": "bgbg",
+            })
+        actual = None
+
+    for el in elementos:
+        txt = _limpiar_espacios(el.get_text(" ", strip=True))
+        if not txt:
+            continue
+
+        m_reg = reg_re.match(txt)
+        if m_reg:
+            _cerrar_actual()
+            actual = {
+                "registro_digital": m_reg.group(1).strip(),
+                "clave_tesis": (m_reg.group(2) or "").strip(),
+                "tipo_raw": "",
+                "instancia": "",
+                "rubro": "",
+                "texto_partes": [],
+            }
+            esperando_meta = True
+            continue
+
+        if actual is None:
+            continue
+
+        txt_norm = _sin_acentos(txt)
+        if el.name in ("h2", "h3", "h4") and any(m in txt_norm for m in _BGBG_STOP_MARKERS):
+            _cerrar_actual()
+            esperando_meta = False
+            continue
+        if any(txt_norm.startswith(m) for m in _BGBG_STOP_MARKERS):
+            _cerrar_actual()
+            esperando_meta = False
+            continue
+
+        if esperando_meta:
+            esperando_meta = False
+            if re.match(r"^jurisprudencia\b", txt_norm):
+                actual["tipo_raw"] = "Jurisprudencia"
+                actual["instancia"] = re.sub(r"^Jurisprudencia\s*[:\-–—]?\s*", "", txt, flags=re.IGNORECASE).strip()
+                continue
+            if re.match(r"^(?:tesis\s+)?aislada\b", txt_norm):
+                actual["tipo_raw"] = "Tesis Aislada"
+                actual["instancia"] = re.sub(r"^(?:Tesis\s+)?Aislada\s*[:\-–—]?\s*", "", txt, flags=re.IGNORECASE).strip()
+                continue
+
+        if not actual["rubro"]:
+            actual["rubro"] = txt
+        else:
+            actual["texto_partes"].append(txt)
+
+    _cerrar_actual()
+    return items
+
+
+def fetch_viernes_de_tesis_bgbg(config, fecha_objetivo=None, mes_objetivo=None, dias_ventana=10, sjf_dir=None, regenerar=False):
+    """Consulta la API pública de BGBG (#ViernesdeTesis) sin WAF para automatizar los viernes."""
+    sjf_cfg = config.get("sjf_monitor", {})
+    api_url = (sjf_cfg.get("bgbg_api_url") or "https://bgbg.mx/wp-json/wp/v2/posts").strip()
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+        ),
+        "Accept": "application/json",
+    }
+    params = {
+        "search": "viernes de tesis",
+        "per_page": 20,
+    }
+    logger.info(f"[SJF Auto] Consultando API pública BGBG: {api_url}")
+    try:
+        r = requests.get(api_url, params=params, headers=headers, timeout=25)
+        r.raise_for_status()
+        posts = r.json()
+    except Exception as e:
+        logger.warning(f"[SJF Auto] No se pudo consultar API pública BGBG: {e}")
+        return []
+
+    if not isinstance(posts, list):
+        logger.warning("[SJF Auto] Respuesta inesperada de API BGBG (no es lista).")
+        return []
+
+    fecha_ref = None
+    if fecha_objetivo:
+        fecha_ref = datetime.strptime(fecha_objetivo, "%Y-%m-%d").date() if isinstance(fecha_objetivo, str) else fecha_objetivo
+    hoy = _cargar_modulo_dof().ahora_mexico().date()
+
+    resultados = []
+    posts_procesados = 0
+    for post in posts:
+        if not isinstance(post, dict):
+            continue
+        titulo_html = (post.get("title") or {}).get("rendered", "")
+        titulo_txt = BeautifulSoup(titulo_html, "html.parser").get_text(" ", strip=True)
+        if "viernes de tesis" not in _sin_acentos(titulo_txt):
+            continue
+
+        fecha_post_str = (post.get("date") or "")[:10]
+        if not re.match(r"^\d{4}-\d{2}-\d{2}$", fecha_post_str):
+            continue
+        fecha_post_dt = datetime.strptime(fecha_post_str, "%Y-%m-%d").date()
+
+        if mes_objetivo:
+            if not fecha_post_str.startswith(mes_objetivo):
+                continue
+        elif fecha_ref:
+            if abs((fecha_post_dt - fecha_ref).days) > 3:
+                continue
+        else:
+            if (hoy - fecha_post_dt).days > dias_ventana or fecha_post_dt > hoy + timedelta(days=1):
+                continue
+            if sjf_dir and not regenerar:
+                rep_existente = os.path.join(sjf_dir, fecha_post_str[:7], f"Resumen_SJF_{fecha_post_str}.html")
+                if os.path.exists(rep_existente):
+                    logger.info(f"[SJF Auto] Viernes {fecha_post_str} ya tiene reporte; se omite.")
+                    continue
+
+        contenido_html = (post.get("content") or {}).get("rendered", "")
+        post_url = post.get("link") or ""
+        extraidas = parsear_html_bgbg(contenido_html, fecha_post=fecha_post_str, post_url=post_url)
+        logger.info(f"[SJF Auto] {fecha_post_str} | '{titulo_txt}' -> {len(extraidas)} criterios extraídos.")
+        resultados.extend(extraidas)
+        posts_procesados += 1
+
+    logger.info(f"[SJF Auto] Total posts seleccionados: {posts_procesados} | criterios: {len(resultados)}")
+    return resultados
+
+
+# ==========================================
 # 6. ORQUESTACIÓN PRINCIPAL (CLI)
 # ==========================================
 def main():
     parser = argparse.ArgumentParser(description="Monitor Semanal de Jurisprudencias y Tesis (SJF)")
     parser.add_argument("--archivo", help="Ruta explícita a un PDF, CSV, ZIP o JSON oficial del SJF")
     parser.add_argument("--fecha", help="Fecha objetivo YYYY-MM-DD (por defecto: viernes más reciente)")
+    parser.add_argument("--mes", help="Procesar todos los viernes de un mes YYYY-MM (ej. 2026-12)")
     parser.add_argument("--regenerar", action="store_true", help="Reemplazar el reporte de ese viernes sin fusionar")
     parser.add_argument("--solo-dashboard", action="store_true", help="Solo regenera Resumenes_Semanales/index.html")
     args = parser.parse_args()
@@ -1563,9 +1759,10 @@ def main():
     fecha_dt = datetime.strptime(args.fecha, "%Y-%m-%d") if args.fecha else dof.ahora_mexico()
     fecha_viernes_default = _viernes_mas_reciente(fecha_dt).strftime("%Y-%m-%d")
 
-    logger.info(f"=== INICIANDO MONITOR SJF (JURISPRUDENCIAS Y TESIS) | Fecha base: {fecha_viernes_default} ===")
+    objetivo_log = f"Mes {args.mes}" if args.mes else f"Fecha base: {fecha_viernes_default}"
+    logger.info(f"=== INICIANDO MONITOR SJF (JURISPRUDENCIAS Y TESIS) | {objetivo_log} ===")
 
-    entradas = descubrir_entradas_pendientes(
+    entradas = [] if args.mes else descubrir_entradas_pendientes(
         input_dir, sjf_dir, archivo_explicit=args.archivo, regenerar=args.regenerar
     )
 
@@ -1579,24 +1776,37 @@ def main():
         archivos_ok.append(ruta)
 
     feed_url = (sjf_cfg.get("sjf_feed_url") or "").strip()
-    if feed_url and not args.archivo:
+    if feed_url and not args.archivo and not args.mes:
         logger.info(f"[SJF] Consultando feed abierto configurado: {feed_url}")
         del_feed = cargar_feed_sjf(feed_url, fecha_default=fecha_viernes_default)
         logger.info(f"[SJF] {len(del_feed)} criterios obtenidos del feed abierto.")
         tesis_raw.extend(del_feed)
 
+    if not args.archivo and sjf_cfg.get("auto_bgbg_enabled", True):
+        del_bgbg = fetch_viernes_de_tesis_bgbg(
+            config,
+            fecha_objetivo=args.fecha if args.fecha else None,
+            mes_objetivo=args.mes if args.mes else None,
+            sjf_dir=sjf_dir,
+            regenerar=args.regenerar,
+        )
+        tesis_raw.extend(del_bgbg)
+
     if not tesis_raw:
         logger.info(
-            "[SJF] No hay archivos nuevos pendientes en Entradas_SJF/. "
-            "Descarga la compilación semanal oficial en https://sjfsemanal.scjn.gob.mx/ y colócala en Entradas_SJF/."
+            "[SJF] No hay criterios nuevos pendientes (ni en Entradas_SJF/ ni en API pública BGBG)."
         )
         dof.actualizar_dashboard(resumenes_dir)
         sys.exit(EXIT_SIN_ENTRADAS)
 
-    # Deduplicar por registro digital
+    # Deduplicar por registro digital (prioriza PDF/CSV oficial sobre resumen automático BGBG)
     unicas = {}
     for t in tesis_raw:
-        unicas[str(t["registro_digital"])] = t
+        reg = str(t["registro_digital"])
+        if reg not in unicas:
+            unicas[reg] = t
+        elif unicas[reg].get("_fuente_auto") == "bgbg" and t.get("_fuente_auto") != "bgbg":
+            unicas[reg] = t
     tesis_unicas = list(unicas.values())
 
     # Clasificación determinista

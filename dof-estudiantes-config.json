@@ -65,6 +65,8 @@
     "incluir_otros_circuitos_relevantes": true,
     "pleno_regional_objetivo": "Región Centro-Sur",
     "circuito_objetivo": "Vigésimo Séptimo Circuito",
-    "sjf_feed_url": ""
+    "sjf_feed_url": "",
+    "auto_bgbg_enabled": true,
+    "bgbg_api_url": "https://bgbg.mx/wp-json/wp/v2/posts"
   }
 }

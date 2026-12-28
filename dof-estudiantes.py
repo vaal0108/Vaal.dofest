@@ -3069,13 +3069,13 @@ def actualizar_dashboard(resumenes_dir):
                 <div class="reports-list" id="sjfReportsList">
                     {sjf_lista_html if sjf_lista_html else '''
                     <div class="sjf-empty-guide">
-                        <h3>¡Listo para revisar tu primer viernes de tesis! ⚖️</h3>
-                        <p>Los portales de la SCJN bloquean descargas automáticas con protección anti-bots, así que este monitor procesa de forma 100% fiel la compilación oficial semanal:</p>
+                        <h3>¡Actualización automática cada viernes! ⚖️</h3>
+                        <p>Este monitor revisa automáticamente los boletines semanales <strong>#ViernesdeTesis</strong> del Semanario Judicial de la Federación y resume las jurisprudencias y tesis relevantes para Quintana Roo:</p>
                         <ol>
-                            <li>Descarga la compilación oficial del viernes en <a href="https://sjfsemanal.scjn.gob.mx/" target="_blank" rel="noopener noreferrer">sjfsemanal.scjn.gob.mx</a> (PDF o CSV de Datos Abiertos).</li>
-                            <li>Arrástrala sobre <strong>Procesar_SJF_Viernes.bat</strong> en tu PC, o súbela a la carpeta <strong>Entradas_SJF/</strong> en GitHub para que se analice sola.</li>
+                            <li>Cada viernes, GitHub Actions genera el reporte de la semana automáticamente.</li>
+                            <li>Opcionalmente, si quieres analizar la compilación oficial completa en PDF/CSV de <a href="https://sjfsemanal.scjn.gob.mx/" target="_blank" rel="noopener noreferrer">sjfsemanal.scjn.gob.mx</a>, súbela a <strong>Entradas_SJF/</strong> en GitHub o arrástrala sobre <strong>Procesar_SJF_Viernes.bat</strong>.</li>
                         </ol>
-                        <p>Incluye automáticamente todas las <strong>Jurisprudencias</strong> y <strong>Tesis Aisladas</strong> de la <strong>SCJN</strong>, <strong>Pleno Regional Región Centro-Sur</strong>, <strong>27° Circuito (Q.Roo)</strong> y criterios nacionales relevantes.</p>
+                        <p>Prioriza criterios de la <strong>SCJN</strong>, <strong>Pleno Regional Región Centro-Sur</strong>, <strong>27° Circuito (Q.Roo)</strong> y criterios nacionales formativos.</p>
                     </div>
                     '''}
                 </div>
