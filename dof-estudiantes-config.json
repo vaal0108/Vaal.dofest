@@ -57,5 +57,14 @@
       "\\bimportes?\\s+m[aá]ximos?\\s+de\\s+arrendamiento\\b",
       "\\basignaci[oó]n\\s+de\\s+tiempos\\s+en\\s+radio\\s+y\\s+televisi[oó]n\\b"
     ]
+  },
+
+  "sjf_monitor": {
+    "input_dir": "Entradas_SJF",
+    "batch_size_ia": 5,
+    "incluir_otros_circuitos_relevantes": true,
+    "pleno_regional_objetivo": "Región Centro-Sur",
+    "circuito_objetivo": "Vigésimo Séptimo Circuito",
+    "sjf_feed_url": ""
   }
 }

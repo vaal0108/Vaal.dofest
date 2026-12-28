@@ -1630,6 +1630,282 @@ def actualizar_dashboard(resumenes_dir):
     
     total_reportes = len(archivos)
 
+    # ==========================================
+    # SECCIÓN SJF — JURISPRUDENCIAS Y TESIS (VIERNES)
+    # ==========================================
+    sjf_archivos_todos = glob.glob(os.path.join(resumenes_dir, "SJF", "*", "Resumen_SJF_*.html"))
+    sjf_archivos_por_fecha = {}
+    for ruta in sjf_archivos_todos:
+        nb = os.path.basename(ruta)
+        f_str = nb.replace("Resumen_SJF_", "").replace(".html", "")
+        sjf_archivos_por_fecha[f_str] = ruta
+
+    sjf_fechas_ordenadas = sorted(sjf_archivos_por_fecha.keys(), reverse=True)
+    sjf_archivos = [sjf_archivos_por_fecha[f] for f in sjf_fechas_ordenadas]
+
+    sjf_alertas_por_fecha = {}
+    sjf_reportes_dict = {}
+    sjf_reportes_urls = {}
+    sjf_grupos_por_mes = {}
+
+    for idx, arch in enumerate(sjf_archivos):
+        nombre_base = os.path.basename(arch)
+        fecha_str = nombre_base.replace("Resumen_SJF_", "").replace(".html", "")
+        rel_url = os.path.relpath(arch, resumenes_dir).replace("\\", "/")
+        mes_key = fecha_str[:7] if len(fecha_str) >= 7 else "Otros"
+        sjf_reportes_urls[fecha_str] = rel_url
+
+        n_total = 0
+        n_juris = 0
+        n_aisladas = 0
+        n_oblig = 0
+        has_scjn = False
+        has_qroo = False
+
+        try:
+            with open(arch, "r", encoding="utf-8") as f:
+                contenido = f.read()
+            soup_rep = BeautifulSoup(contenido, "html.parser")
+            data_tag = soup_rep.find("script", id="sjf-report-data")
+            if data_tag and data_tag.string:
+                try:
+                    criterios_json = json.loads(data_tag.string)
+                    if isinstance(criterios_json, list):
+                        n_total = len(criterios_json)
+                        n_juris = sum(1 for c in criterios_json if c.get("tipo_criterio") == "Jurisprudencia")
+                        n_aisladas = n_total - n_juris
+                        n_oblig = sum(1 for c in criterios_json if c.get("obligatoriedad_qroo") == "Obligatoria en Q.Roo")
+                        has_scjn = any(c.get("instancia_corta") == "SCJN" for c in criterios_json)
+                        has_qroo = any(
+                            c.get("instancia_corta") in ("Pleno Regional Centro-Sur", "27° Circuito (Q.Roo)")
+                            for c in criterios_json
+                        )
+                except Exception:
+                    pass
+                data_tag.decompose()
+
+            c_area = soup_rep.find("div", class_="content-area")
+            if c_area:
+                for back in c_area.find_all("a", class_="back-link"):
+                    back["onclick"] = "showSjfDashboard(); return false;"
+                    back["href"] = "#sjf"
+                sjf_reportes_dict[fecha_str] = c_area.decode_contents()
+
+            if n_total == 0:
+                cards_found = soup_rep.find_all("details", class_="sjf-card")
+                n_total = len(cards_found)
+                n_juris = sum(1 for c in cards_found if (c.get("data-tipo") or "").lower() == "jurisprudencia")
+                n_aisladas = n_total - n_juris
+                n_oblig = sum(1 for c in cards_found if (c.get("data-obligatoria") or "").lower() == "obligatoria en q.roo")
+                has_scjn = any((c.get("data-instancia") or "").lower() == "scjn" for c in cards_found)
+                has_qroo = any(
+                    (c.get("data-instancia") or "").lower() in ("pleno regional centro-sur", "27° circuito (q.roo)")
+                    for c in cards_found
+                )
+        except Exception:
+            pass
+
+        sjf_alertas_por_fecha[fecha_str] = {
+            "url": rel_url,
+            "count": n_total,
+            "juris": n_juris,
+            "aisladas": n_aisladas,
+            "oblig": n_oblig,
+            "scjn": has_scjn,
+            "qroo": has_qroo,
+        }
+
+        es_nuevo = idx == 0
+        badge_nuevo = '<span class="badge-new sjf-badge-new">NUEVO</span>' if es_nuevo else ""
+        oblig_txt = f" · {n_oblig} oblig. Q.Roo" if n_oblig > 0 else ""
+
+        sjf_card_html = f"""
+        <a href="{rel_url}" class="report-card sjf-report-card" data-date="{fecha_str}" data-month="{obtener_etiqueta_mes(mes_key).lower()} {mes_key}" onclick="showSjfReport('{fecha_str}'); return false;">
+            <div class="report-icon">⚖️</div>
+            <div class="report-info">
+                <h3>Compilación Semanal SJF {badge_nuevo}</h3>
+                <p class="report-date">Viernes {fecha_str}</p>
+                <p class="report-count">{n_juris} jurisprudencias · {n_aisladas} tesis aisladas{oblig_txt}</p>
+            </div>
+        </a>
+        """
+        if mes_key not in sjf_grupos_por_mes:
+            sjf_grupos_por_mes[mes_key] = {
+                "cards": [],
+                "total_reportes": 0,
+                "total_criterios": 0,
+            }
+        sjf_grupos_por_mes[mes_key]["cards"].append(sjf_card_html)
+        sjf_grupos_por_mes[mes_key]["total_reportes"] += 1
+        sjf_grupos_por_mes[mes_key]["total_criterios"] += n_total
+
+    sjf_lista_html = ""
+    for m_idx, mes_key in enumerate(sorted(sjf_grupos_por_mes.keys(), reverse=True)):
+        info_mes = sjf_grupos_por_mes[mes_key]
+        etiqueta_mes = obtener_etiqueta_mes(mes_key)
+        open_attr = "open" if m_idx == 0 else ""
+        n_rep = info_mes["total_reportes"]
+        n_crit = info_mes["total_criterios"]
+        rep_label = "viernes" if n_rep == 1 else "viernes"
+        crit_label = "criterio" if n_crit == 1 else "criterios"
+        cards_joined = "\n".join(info_mes["cards"])
+
+        sjf_lista_html += f"""
+        <details class="month-group sjf-month-group" data-month-key="{mes_key}" {open_attr}>
+            <summary class="month-header sjf-month-header">
+                <div class="month-header-left">
+                    <span class="month-folder-icon">📚</span>
+                    <span class="month-title">{etiqueta_mes}</span>
+                    <span class="month-code">({mes_key})</span>
+                </div>
+                <div class="month-stats">
+                    <span class="month-badge">{n_rep} {rep_label}</span>
+                    <span class="month-badge month-badge-pubs">{n_crit} {crit_label}</span>
+                </div>
+            </summary>
+            <div class="month-cards">
+                {cards_joined}
+            </div>
+        </details>
+        """
+
+    def build_sjf_cal_table(cal_year, cal_month, alertas_sjf):
+        month_label = f"{meses[cal_month]} {cal_year}"
+        html = f'<table class="cute-calendar sjf-calendar" style="width:100%; border-collapse:collapse; font-size:12px; font-weight:bold; color:#b3006b; font-family: Tahoma, sans-serif;">\n'
+        html += f'<tr><th colspan="7" style="background:#7baaff; color:#fff; border-radius:5px 5px 0 0; padding:2px;">{month_label}</th></tr>\n'
+        html += '<tr style="background:#fff5fa;"><th>Do</th><th>Lu</th><th>Ma</th><th>Mi</th><th>Ju</th><th>Vi</th><th>Sa</th></tr>\n'
+        cal_matrix = calendar.monthcalendar(cal_year, cal_month)
+        for week in cal_matrix:
+            html += '<tr>'
+            for day in week:
+                if day == 0:
+                    html += '<td style="border:1px solid transparent;"></td>'
+                else:
+                    f_str = f"{cal_year}-{cal_month:02d}-{day:02d}"
+                    if f_str in alertas_sjf:
+                        info = alertas_sjf[f_str]
+                        cnt = info.get("count", 0)
+                        target_url = info.get("url", f"SJF/{cal_year}-{cal_month:02d}/Resumen_SJF_{f_str}.html")
+                        if cnt > 0:
+                            emojis = ""
+                            if info.get("scjn"): emojis += "<div class='pixel-art icon-clock' title='SCJN'></div>"
+                            if info.get("qroo"): emojis += "<div class='pixel-art icon-battery' title='Centro-Sur / 27° Cto.'></div>"
+                            if info.get("aisladas", 0) > 0: emojis += "<div class='pixel-art icon-star' title='Tesis Aisladas'></div>"
+                            if not emojis:
+                                emojis = "<div class='pixel-art icon-star' title='Criterios SJF'></div>"
+                            title_info = f"SJF {day} de {meses[cal_month]}: {info.get('juris', 0)} jurisprudencias, {info.get('aisladas', 0)} tesis"
+                            html += f'<td class="cal-day has-report sjf-has-report" title="{title_info}">'
+                            html += f'<a href="{target_url}" class="cal-day-link" onclick="showSjfReport(\'{f_str}\'); return false;">'
+                            html += f'<span>{day}</span><div class="cal-emojis">{emojis}</div></a></td>'
+                        else:
+                            title_info = f"SJF {day} de {meses[cal_month]}: sin criterios aplicables"
+                            html += f'<td class="cal-day cal-day-no-avisos" title="{title_info}">'
+                            html += f'<a href="{target_url}" class="cal-day-link" onclick="showSjfReport(\'{f_str}\'); return false;"><span>{day}</span></a></td>'
+                    else:
+                        html += f'<td class="cal-day cal-day-empty"><div>{day}</div></td>'
+            html += '</tr>\n'
+        html += '</table>'
+        return html
+
+    sjf_cal_html = build_sjf_cal_table(year, month, sjf_alertas_por_fecha)
+    sjf_cal_html += '<div style="margin-top:8px;"></div>'
+    sjf_cal_html += build_sjf_cal_table(prev_year, prev_month, sjf_alertas_por_fecha)
+    sjf_total_reportes = len(sjf_archivos)
+
+    reports_data_json = json.dumps(reportes_dict, ensure_ascii=False).replace("</", "<\\/")
+    reports_urls_json = json.dumps(reportes_urls, ensure_ascii=False).replace("</", "<\\/")
+    sjf_reports_data_json = json.dumps(sjf_reportes_dict, ensure_ascii=False).replace("</", "<\\/")
+    sjf_reports_urls_json = json.dumps(sjf_reportes_urls, ensure_ascii=False).replace("</", "<\\/")
+
+    js_sjf_filters_block = """
+        function initSjfReportFilters(rootEl) {
+            const scope = rootEl || document;
+            const container = scope.querySelector ? (scope.querySelector('.sjf-report-root') || scope) : document;
+            const cards = Array.from(container.querySelectorAll('.sjf-card'));
+            if (!cards.length) return;
+
+            let activeTipo = 'all';
+            let activeAlcance = 'all';
+            const materiaSelect = container.querySelector('.sjf-filter-materia');
+            const searchInput = container.querySelector('.sjf-search-input');
+            const counterEl = container.querySelector('.sjf-filter-count');
+
+            if (materiaSelect && materiaSelect.options.length <= 1) {
+                const matSet = new Set();
+                cards.forEach(c => {
+                    (c.dataset.materias || '').split('|').forEach(m => {
+                        const t = m.trim();
+                        if (t) matSet.add(t);
+                    });
+                });
+                Array.from(matSet).sort((a, b) => a.localeCompare(b, 'es')).forEach(mat => {
+                    const opt = document.createElement('option');
+                    opt.value = mat.toLowerCase();
+                    opt.textContent = mat;
+                    materiaSelect.appendChild(opt);
+                });
+            }
+
+            function applyFilters() {
+                const matVal = materiaSelect ? materiaSelect.value.toLowerCase().trim() : '';
+                const q = searchInput ? searchInput.value.toLowerCase().trim() : '';
+                let visible = 0;
+
+                cards.forEach(card => {
+                    const tipo = (card.dataset.tipo || '').toLowerCase();
+                    const inst = (card.dataset.instancia || '').toLowerCase();
+                    const oblig = (card.dataset.obligatoria || '').toLowerCase();
+                    const mats = (card.dataset.materias || '').toLowerCase();
+                    const searchBlob = (card.dataset.search || '').toLowerCase();
+
+                    const okTipo = activeTipo === 'all' || tipo === activeTipo;
+                    let okAlcance = true;
+                    if (activeAlcance === 'obligatoria') {
+                        okAlcance = oblig === 'obligatoria en q.roo';
+                    } else if (activeAlcance === 'scjn') {
+                        okAlcance = inst === 'scjn';
+                    } else if (activeAlcance === 'qroo') {
+                        okAlcance = inst === 'pleno regional centro-sur' || inst === '27° circuito (q.roo)';
+                    } else if (activeAlcance === 'otros') {
+                        okAlcance = inst.includes('otro') || inst.includes('otra');
+                    }
+                    const okMat = !matVal || mats.split('|').map(x => x.trim()).includes(matVal);
+                    const okSearch = !q || searchBlob.includes(q);
+
+                    const show = okTipo && okAlcance && okMat && okSearch;
+                    card.style.display = show ? '' : 'none';
+                    if (show) visible++;
+                });
+
+                if (counterEl) {
+                    counterEl.textContent = 'Mostrando ' + visible + ' de ' + cards.length + ' criterios';
+                }
+            }
+
+            container.querySelectorAll('.sjf-filter-tipo').forEach(btn => {
+                btn.onclick = () => {
+                    container.querySelectorAll('.sjf-filter-tipo').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    activeTipo = (btn.dataset.value || 'all').toLowerCase();
+                    applyFilters();
+                };
+            });
+
+            container.querySelectorAll('.sjf-filter-alcance').forEach(btn => {
+                btn.onclick = () => {
+                    container.querySelectorAll('.sjf-filter-alcance').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    activeAlcance = (btn.dataset.value || 'all').toLowerCase();
+                    applyFilters();
+                };
+            });
+
+            if (materiaSelect) materiaSelect.onchange = applyFilters;
+            if (searchInput) searchInput.oninput = applyFilters;
+            applyFilters();
+        }
+"""
+
     dashboard_html = f"""<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -1657,7 +1933,7 @@ def actualizar_dashboard(resumenes_dir):
         .icon-battery {{ background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAWklEQVR4nGNgoBAw4hD/T6xaRmyajc4aYQieMz6HVT0TMZpBACqO4TIWbIqhtmEzgIEoA9A1YDMQlxdIBkwMFAIWXBL4nD24woCFJl4wwhHn2ADWpEyi+gEGAM5xGFO0y+ueAAAAAElFTkSuQmCC'); }}
         .icon-clock {{ background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR4nGNgoBAw4hD/T6xaRmwa28+9xlBYaSSKVQ8jsmZsGnEYBNfHhEszSCGSrXAAVfcf3QCsgBgXMRHrdFyuYGKgELDgk0QOA1yuZMGlmVhvMYGiBFtoExuVTCTpxOECBlJcgZ6QqJqUMQxCA7jUUgYAzE4nHD8rGUkAAAAASUVORK5CYII='); }}
         
-        a, button, summary, input, .menu-bar span, .footer-box, .report-card, .acc-title, .back-link, .btn-win, .btn-green, .xp-button, .btn-close, .btn-min, .cute-calendar td.has-report, .cute-calendar td.cal-day-no-avisos {{
+        a, button, summary, input, .menu-bar span, .footer-box, .report-card, .acc-title, .back-link, .btn-win, .btn-green, .xp-button, .btn-close, .btn-min, .back-window-tab, .cute-calendar td.has-report, .cute-calendar td.cal-day-no-avisos {{
             cursor: url('cursor/roundyhand.cur'), pointer !important;
         }}
 
@@ -2388,7 +2664,7 @@ def actualizar_dashboard(resumenes_dir):
         
         @media (hover: none) and (pointer: coarse) {{
             * {{ cursor: auto !important; }}
-            a, button, summary, input, .menu-bar span, .footer-box, .report-card, .btn-win, .btn-green, .xp-button, .cute-calendar td.has-report, .cute-calendar td.cal-day-no-avisos {{
+            a, button, summary, input, .menu-bar span, .footer-box, .report-card, .btn-win, .btn-green, .xp-button, .back-window-tab, .cute-calendar td.has-report, .cute-calendar td.cal-day-no-avisos {{
                 cursor: pointer !important;
             }}
         }}
@@ -2396,32 +2672,302 @@ def actualizar_dashboard(resumenes_dir):
         input, textarea {{
             cursor: text !important;
         }}
+
+        /* Contenedor de ventanas apiladas (tab trasera clickeable) */
+        .window-stack {{
+            position: relative;
+            width: 850px;
+            max-width: 100%;
+            padding-top: 34px;
+        }}
+        .window-stack > .window-frame {{
+            position: relative;
+            z-index: 2;
+            width: 100%;
+        }}
+        .back-window-tab {{
+            position: absolute;
+            top: 0;
+            height: 46px;
+            z-index: 1;
+            border-radius: 8px 8px 0 0;
+            padding: 5px 12px 12px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'VT323', monospace;
+            font-size: 21px;
+            color: #fff;
+            box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.28);
+            transform: translateY(2px);
+            transition: transform 0.16s ease, filter 0.16s ease;
+            user-select: none;
+            white-space: nowrap;
+        }}
+        .back-window-tab:hover {{
+            transform: translateY(-3px);
+            filter: brightness(1.05);
+        }}
+        .back-window-tab.back-tab-sjf {{
+            right: 18px;
+            border: 2px solid #ff69b4;
+            background: linear-gradient(180deg, #ff7bc8 0%, #ffb2e2 16%, #ff8fd4 55%, #f472b6 100%);
+            text-shadow: 1px 1px #b3006b;
+        }}
+        .back-window-tab.back-tab-dof {{
+            left: 18px;
+            border: 2px solid #0055ea;
+            background: linear-gradient(180deg, #0058ee 0%, #3593ff 16%, #288eff 55%, #0366e8 100%);
+            text-shadow: 1px 1px #000;
+        }}
+        .back-tab-title {{
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }}
+        .back-tab-controls {{
+            display: flex;
+            gap: 3px;
+            opacity: 0.9;
+            pointer-events: none;
+        }}
+        .back-tab-mini-btn {{
+            width: 18px;
+            height: 18px;
+            border: 1px solid #fff;
+            border-radius: 3px;
+            font-family: Arial, sans-serif;
+            font-size: 10px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset -1px -1px 2px rgba(0,0,0,0.35), inset 1px 1px 2px rgba(255,255,255,0.7);
+        }}
+        .back-tab-mini-btn.min-blue {{ background: linear-gradient(180deg, #74aef1, #367bd8); }}
+        .back-tab-mini-btn.min-pink {{ background: linear-gradient(180deg, #ffb2e2, #ec4899); }}
+        .back-tab-mini-btn.close-red {{ background: linear-gradient(180deg, #e3685e, #c33a30); }}
+
+        /* Tema Rosa Pastel Invertido para ventana SJF */
+        .window-frame.theme-sjf {{
+            border-color: #ff69b4;
+            box-shadow: 2px 2px 12px rgba(219, 39, 119, 0.4);
+        }}
+        .window-frame.theme-sjf .title-bar {{
+            background: linear-gradient(180deg, #f472b6 0%, #ffb2e2 10%, #ff8fd4 45%, #f472b6 88%, #ec4899 100%);
+            border-bottom-color: #b3006b;
+        }}
+        .window-frame.theme-sjf .sidebar {{
+            background: linear-gradient(180deg, #ffb2e2 0%, #ffd6ee 100%);
+            border-right-color: #ff88d0;
+            scrollbar-color: #7baaff rgba(255, 255, 255, 0.4);
+        }}
+        .window-frame.theme-sjf .sidebar-title {{
+            color: #fffaaa;
+            text-shadow: 2px 2px #5a8bdc;
+        }}
+        .window-frame.theme-sjf .sidebar-subtitle {{
+            color: #b3006b;
+            background: rgba(255, 255, 255, 0.55);
+        }}
+        .window-frame.theme-sjf .cute-box {{
+            border-color: #7baaff;
+            box-shadow: 2px 2px 0px #5a8bdc;
+        }}
+        .window-frame.theme-sjf .cute-list {{
+            color: #880e4f;
+        }}
+        .window-frame.theme-sjf .icon-pixel {{
+            border-color: #5a8bdc;
+        }}
+        .window-frame.theme-sjf .footer-bar {{
+            background: linear-gradient(180deg, #ff99d6 0%, #ff77c7 100%);
+        }}
+        .window-frame.theme-sjf .hello-header {{
+            color: #b3006b;
+        }}
+        .window-frame.theme-sjf .back-link {{
+            color: #db2777;
+        }}
+        .window-frame.theme-sjf .page-header {{
+            background: linear-gradient(180deg, #fff5fa 0%, #f0f8ff 100%);
+            border-color: #7baaff;
+            box-shadow: 2px 2px 0px #5a8bdc;
+        }}
+        .window-frame.theme-sjf .page-header h1 {{ color: #b3006b; }}
+        .window-frame.theme-sjf .page-header .date {{ color: #0055ea; }}
+
+        .sjf-month-group {{
+            border-color: #ffb2e2;
+            background: #fff5fa;
+            box-shadow: 2px 2px 0px #ff88d0;
+        }}
+        .sjf-month-header {{
+            background: linear-gradient(180deg, #7baaff 0%, #5a8bdc 100%);
+            text-shadow: 1px 1px 0px #003399;
+        }}
+        .sjf-report-card {{
+            border-color: #7baaff;
+            box-shadow: 2px 2px 0px #7baaff;
+        }}
+        .sjf-report-card:hover {{
+            background: #f0f7ff;
+            border-color: #5a8bdc;
+            box-shadow: 2px 2px 0px #5a8bdc;
+        }}
+        .sjf-badge-new {{ background: #db2777; }}
+        .sjf-has-report {{
+            background: #f0f7ff !important;
+            border: 1px solid #7baaff !important;
+        }}
+        .sjf-has-report:hover {{
+            background: #dbeafe !important;
+            border-color: #0055ea !important;
+            transform: scale(1.1);
+            box-shadow: 0 2px 6px rgba(0, 85, 234, 0.35);
+            z-index: 5;
+            position: relative;
+        }}
+        .sjf-quick-link {{
+            display: inline-block;
+            width: 100%;
+            text-align: center;
+            text-decoration: none;
+            background: linear-gradient(180deg, #b8d4ff 0%, #7baaff 100%);
+            border: 2px solid #0055ea;
+            border-radius: 12px;
+            padding: 6px 10px;
+            font-family: 'VT323', monospace;
+            font-size: 18px;
+            color: #003399;
+            font-weight: bold;
+            box-shadow: 2px 2px 0px #5a8bdc;
+        }}
+        .sjf-quick-link:hover {{ filter: brightness(1.05); }}
+        .sjf-empty-guide {{
+            background: linear-gradient(180deg, #fff5fa 0%, #f0f8ff 100%);
+            border: 2px dashed #7baaff;
+            border-radius: 12px;
+            padding: 18px;
+            color: #880e4f;
+            font-size: 13px;
+            line-height: 1.5;
+        }}
+        .sjf-empty-guide h3 {{
+            font-family: 'VT323', monospace;
+            font-size: 24px;
+            color: #b3006b;
+            margin-bottom: 6px;
+        }}
+        .sjf-empty-guide ol {{ padding-left: 20px; margin: 8px 0 12px 0; }}
+        .sjf-empty-guide li {{ margin-bottom: 4px; }}
+
+        /* Estilos internos para reportes SJF cargados en #reportView */
+        .sjf-filters-bar {{
+            background: #fff5fa;
+            border: 2px solid #7baaff;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: 2px 2px 0px #b8d4ff;
+        }}
+        .sjf-filter-row {{ display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }}
+        .sjf-filter-btn {{
+            background: #fff;
+            border: 1px solid #7baaff;
+            color: #003399;
+            border-radius: 12px;
+            padding: 3px 10px;
+            font-family: 'Tahoma', sans-serif;
+            font-size: 11px;
+            font-weight: bold;
+        }}
+        .sjf-filter-btn.active {{ background: #ff69b4; color: #fff; border-color: #db2777; }}
+        .sjf-filter-materia, .sjf-search-input {{
+            border: 2px solid #7baaff;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-family: 'VT323', monospace;
+            font-size: 17px;
+            background: #fff;
+            outline: none;
+        }}
+        .sjf-search-input {{ flex: 1; min-width: 180px; }}
+        .sjf-filter-count {{ font-size: 11px; color: #b3006b; font-weight: bold; margin-left: auto; }}
+        .sjf-card {{ border-color: #ffb2e2 !important; box-shadow: 2px 2px 0px #ff88d0 !important; }}
+        .pixel-circle.pink, .pixel-circle.purple {{ background: #ff69b4; }}
+        .pixel-circle.cyan {{ background: #0055ea; }}
+        .sjf-badge-juris {{ background: #db2777; }}
+        .sjf-badge-aislada {{ background: #0055ea; }}
+        .sjf-badge-obligatoria {{ background: #0f766e; }}
+        .sjf-badge-orientadora {{ background: #64748b; }}
+        .sjf-badge-inst {{ background: #ec4899; }}
+        .sjf-badge-clave {{ background: #52525b; }}
+        .sjf-badge-reg {{ background: #5a8bdc; }}
+        .sjf-detail-line {{ margin-bottom: 7px; color: #334155; }}
+        .sjf-rubro-box {{
+            margin-top: 8px;
+            padding: 8px;
+            background: #f8fafc;
+            border-left: 3px solid #7baaff;
+            font-size: 14px;
+            color: #475569;
+        }}
+        .stat.juris {{ color: #db2777; border-color: #ffb2e2; background: #fff5fa; }}
+        .stat.aislada {{ color: #0055ea; border-color: #7baaff; background: #f0f8ff; }}
+        .stat.oblig {{ color: #0f766e; background: #f0fdfa; border-color: #5eead4; }}
+        .empty-sjf {{ text-align: center; padding: 28px; color: #b3006b; font-weight: bold; background: #fff5fa; border: 2px dashed #7baaff; border-radius: 10px; }}
+        @media (max-width: 768px) {{
+            .window-stack {{ width: 100% !important; padding-top: 32px !important; }}
+            .back-window-tab {{ font-size: 17px !important; padding: 4px 10px 10px 10px !important; max-width: calc(100% - 16px); }}
+            .back-window-tab.back-tab-sjf {{ right: 8px; }}
+            .back-window-tab.back-tab-dof {{ left: 8px; }}
+            .sjf-filter-count {{ margin-left: 0; width: 100%; }}
+        }}
     </style>
 </head>
 <body>
-    <div class="window-frame">
-        <div class="title-bar">
-            <div class="title-bar-text" id="mainTitleBarText">
-                <span class="pixel-art icon-star"></span> Monitoreo de DOF y POE
-            </div>
-            <div class="title-bar-controls">
-                <button class="btn-win btn-min">_</button>
-                <button class="btn-win btn-close" id="windowCloseBtn" onclick="showDashboard()">X</button>
-            </div>
+    <div class="window-stack">
+        <div class="back-window-tab back-tab-sjf" id="backTabSjf" role="button" tabindex="0" onclick="switchTab('sjf')" onkeydown="if(event.key==='Enter'||event.key===' ')switchTab('sjf')" title="Cambiar a Jurisprudencias y Tesis (SJF)">
+            <span class="back-tab-title"><span class="pixel-art icon-star"></span> Jurisprudencias y Tesis (SJF)</span>
+            <span class="back-tab-controls" aria-hidden="true">
+                <span class="back-tab-mini-btn min-pink">_</span>
+                <span class="back-tab-mini-btn close-red">X</span>
+            </span>
         </div>
-        <div class="menu-bar">
-            <span onclick="showDashboard()">Inicio</span>
-            <span>Ajustes</span>
-            <span>Ventana</span>
-            <span>Ayuda</span>
+        <div class="back-window-tab back-tab-dof" id="backTabDof" role="button" tabindex="0" style="display:none;" onclick="switchTab('dof')" onkeydown="if(event.key==='Enter'||event.key===' ')switchTab('dof')" title="Regresar a Monitoreo de DOF y POE">
+            <span class="back-tab-title"><span class="pixel-art icon-star"></span> Monitoreo de DOF y POE</span>
+            <span class="back-tab-controls" aria-hidden="true">
+                <span class="back-tab-mini-btn min-blue">_</span>
+                <span class="back-tab-mini-btn close-red">X</span>
+            </span>
         </div>
-        <div class="address-bar-container">
-            Dirección
-            <div class="address-bar" id="addressBarText">
-                https://dof-estudiantes-BLOOMS.com
+        <div class="window-frame" id="mainWindowFrame">
+            <div class="title-bar">
+                <div class="title-bar-text" id="mainTitleBarText">
+                    <span class="pixel-art icon-star"></span> Monitoreo de DOF y POE
+                </div>
+                <div class="title-bar-controls">
+                    <button class="btn-win btn-min">_</button>
+                    <button class="btn-win btn-close" id="windowCloseBtn" onclick="goHomeActiveTab()">X</button>
+                </div>
             </div>
-            <button class="xp-button" onclick="showDashboard()">Ir</button>
-        </div>
+            <div class="menu-bar">
+                <span onclick="goHomeActiveTab()">Inicio</span>
+                <span>Ajustes</span>
+                <span>Ventana</span>
+                <span>Ayuda</span>
+            </div>
+            <div class="address-bar-container">
+                Dirección
+                <div class="address-bar" id="addressBarText">
+                    https://dof-estudiantes-BLOOMS.com
+                </div>
+                <button class="xp-button" onclick="goHomeActiveTab()">Ir</button>
+            </div>
         
         <div class="content-area" id="dashboardView">
             <div class="sidebar">
@@ -2475,6 +3021,72 @@ def actualizar_dashboard(resumenes_dir):
             </div>
         </div>
         
+        <div class="content-area" id="sjfDashboardView" style="display:none;">
+            <div class="sidebar">
+                <div class="sidebar-title">SJF MONITOR</div>
+                <div class="sidebar-subtitle">viernes de tesis</div>
+
+                <div class="cute-box">
+                    {sjf_cal_html}
+                </div>
+
+                <div class="cute-list">
+                    <div class="cute-list-item">
+                        <div class="icon-pixel"><div class="pixel-art icon-clock"></div></div>
+                        scjn (pleno / salas)
+                    </div>
+                    <div class="cute-list-item">
+                        <div class="icon-pixel"><div class="pixel-art icon-battery"></div></div>
+                        centro-sur / 27° cto.
+                    </div>
+                    <div class="cute-list-item">
+                        <div class="icon-pixel"><div class="pixel-art icon-star"></div></div>
+                        tesis aisladas
+                    </div>
+                    <div class="cute-list-item">
+                        <div class="icon-pixel">⚖️</div>
+                        total: {sjf_total_reportes} viernes
+                    </div>
+                </div>
+
+                <a href="https://sjfsemanal.scjn.gob.mx/" target="_blank" rel="noopener noreferrer" class="sjf-quick-link">
+                    Abrir SJF Semanal ↗
+                </a>
+            </div>
+
+            <div class="main-content">
+                <div class="hello-header">
+                    ⚖️ Semanario Judicial de la Federación — Revisión de cada viernes
+                </div>
+
+                <div class="button-area">
+                    <button class="btn-green" style="filter: hue-rotate(250deg);" onclick="document.getElementById('sjfSearchInput').focus()">Buscar</button>
+                    <a href="https://sjfsemanal.scjn.gob.mx/" target="_blank" rel="noopener noreferrer" class="btn-green" style="filter: hue-rotate(130deg); text-decoration:none; display:inline-block;">Abrir SJF Semanal</a>
+                </div>
+
+                <input type="text" id="sjfSearchInput" placeholder="Buscar por viernes o mes (ej. Diciembre, 2026-12)..." oninput="filterSjfReports()" style="width: 100%; margin-bottom: 15px; padding: 5px; border: 2px solid #7baaff; border-radius: 5px; outline:none; font-family: 'VT323', monospace; font-size: 18px;">
+
+                <div class="reports-list" id="sjfReportsList">
+                    {sjf_lista_html if sjf_lista_html else '''
+                    <div class="sjf-empty-guide">
+                        <h3>¡Listo para revisar tu primer viernes de tesis! ⚖️</h3>
+                        <p>Los portales de la SCJN bloquean descargas automáticas con protección anti-bots, así que este monitor procesa de forma 100% fiel la compilación oficial semanal:</p>
+                        <ol>
+                            <li>Descarga la compilación oficial del viernes en <a href="https://sjfsemanal.scjn.gob.mx/" target="_blank" rel="noopener noreferrer">sjfsemanal.scjn.gob.mx</a> (PDF o CSV de Datos Abiertos).</li>
+                            <li>Arrástrala sobre <strong>Procesar_SJF_Viernes.bat</strong> en tu PC, o súbela a la carpeta <strong>Entradas_SJF/</strong> en GitHub para que se analice sola.</li>
+                        </ol>
+                        <p>Incluye automáticamente todas las <strong>Jurisprudencias</strong> y <strong>Tesis Aisladas</strong> de la <strong>SCJN</strong>, <strong>Pleno Regional Región Centro-Sur</strong>, <strong>27° Circuito (Q.Roo)</strong> y criterios nacionales relevantes.</p>
+                    </div>
+                    '''}
+                </div>
+
+                <div style="text-align: center; margin-top: 30px; font-size: 11px; color: #db2777;">
+                    ACTUALIZACIÓN SEMANAL (VIERNES)<br>
+                    creado por: Valeria Jimenez Tello
+                </div>
+            </div>
+        </div>
+
         <div class="content-area" id="reportView" style="display:none; padding:20px; overflow-y:auto; flex:1; background:white; position:relative; flex-direction:column;">
         </div>
         
@@ -2489,6 +3101,7 @@ def actualizar_dashboard(resumenes_dir):
                 ૮ ˶ ˆ ᴥ ˆ ˶ ა
             </div>
         </div>
+        </div>
     </div>
 
     <a href="https://bonaisdemole.neocities.org" target="_blank">
@@ -2502,8 +3115,39 @@ def actualizar_dashboard(resumenes_dir):
     <audio id="bgMusic" src="bg_music.mp3" loop preload="auto"></audio>
 
     <script>
-        const REPORTS_DATA = {json.dumps(reportes_dict, ensure_ascii=False)};
-        const REPORTS_URLS = {json.dumps(reportes_urls, ensure_ascii=False)};
+        const REPORTS_DATA = {reports_data_json};
+        const REPORTS_URLS = {reports_urls_json};
+        const SJF_REPORTS_DATA = {sjf_reports_data_json};
+        const SJF_REPORTS_URLS = {sjf_reports_urls_json};
+        let activeTab = 'dof';
+
+        {js_sjf_filters_block}
+
+        function setTabVisuals(tab) {{
+            activeTab = tab === 'sjf' ? 'sjf' : 'dof';
+            const frame = document.getElementById('mainWindowFrame');
+            const backSjf = document.getElementById('backTabSjf');
+            const backDof = document.getElementById('backTabDof');
+            if (frame) frame.classList.toggle('theme-sjf', activeTab === 'sjf');
+            if (backSjf) backSjf.style.display = activeTab === 'dof' ? 'flex' : 'none';
+            if (backDof) backDof.style.display = activeTab === 'sjf' ? 'flex' : 'none';
+        }}
+
+        function switchTab(tab, updateHash = true) {{
+            if (tab === 'sjf') {{
+                showSjfDashboard(updateHash);
+            }} else {{
+                showDashboard(updateHash);
+            }}
+        }}
+
+        function goHomeActiveTab() {{
+            if (activeTab === 'sjf') {{
+                showSjfDashboard(true);
+            }} else {{
+                showDashboard(true);
+            }}
+        }}
         
         function showReport(dateStr) {{
             const relUrl = (REPORTS_URLS && REPORTS_URLS[dateStr]) ? REPORTS_URLS[dateStr] : (dateStr.slice(0, 7) + '/Resumen_DOF_' + dateStr + '.html');
@@ -2511,9 +3155,12 @@ def actualizar_dashboard(resumenes_dir):
                 window.location.href = relUrl;
                 return;
             }}
+            setTabVisuals('dof');
             const dash = document.getElementById('dashboardView');
+            const sjfDash = document.getElementById('sjfDashboardView');
             const rep = document.getElementById('reportView');
             if (dash) dash.style.display = 'none';
+            if (sjfDash) sjfDash.style.display = 'none';
             if (rep) {{
                 rep.innerHTML = REPORTS_DATA[dateStr];
                 rep.style.display = 'block';
@@ -2531,13 +3178,46 @@ def actualizar_dashboard(resumenes_dir):
             }}
         }}
 
-        function showDashboard() {{
+        function showSjfReport(dateStr) {{
+            const relUrl = (SJF_REPORTS_URLS && SJF_REPORTS_URLS[dateStr]) ? SJF_REPORTS_URLS[dateStr] : ('SJF/' + dateStr.slice(0, 7) + '/Resumen_SJF_' + dateStr + '.html');
+            if (!SJF_REPORTS_DATA || !SJF_REPORTS_DATA[dateStr]) {{
+                window.location.href = relUrl;
+                return;
+            }}
+            setTabVisuals('sjf');
+            const dash = document.getElementById('dashboardView');
+            const sjfDash = document.getElementById('sjfDashboardView');
+            const rep = document.getElementById('reportView');
+            if (dash) dash.style.display = 'none';
+            if (sjfDash) sjfDash.style.display = 'none';
+            if (rep) {{
+                rep.innerHTML = SJF_REPORTS_DATA[dateStr];
+                rep.style.display = 'block';
+                rep.scrollTop = 0;
+                initSjfReportFilters(rep);
+            }}
+
+            const titleEl = document.getElementById('mainTitleBarText');
+            if (titleEl) titleEl.innerHTML = '⚖️ SJF Jurisprudencias y Tesis — ' + dateStr;
+            const addrEl = document.getElementById('addressBarText');
+            if (addrEl) addrEl.innerText = 'https://sjf-estudiantes-BLOOMS.com/' + relUrl;
+
+            document.title = 'SJF — ' + dateStr;
+            if (window.location.hash !== '#sjf-' + dateStr) {{
+                history.pushState(null, '', '#sjf-' + dateStr);
+            }}
+        }}
+
+        function showDashboard(updateHash = true) {{
+            setTabVisuals('dof');
             const rep = document.getElementById('reportView');
             const dash = document.getElementById('dashboardView');
+            const sjfDash = document.getElementById('sjfDashboardView');
             if (rep) {{
                 rep.style.display = 'none';
                 rep.innerHTML = '';
             }}
+            if (sjfDash) sjfDash.style.display = 'none';
             if (dash) dash.style.display = 'flex';
             
             const titleEl = document.getElementById('mainTitleBarText');
@@ -2546,20 +3226,56 @@ def actualizar_dashboard(resumenes_dir):
             if (addrEl) addrEl.innerText = 'https://dof-estudiantes-BLOOMS.com';
             
             document.title = 'DOF Monitor - Monitoreo de DOF y POE';
-            if (window.location.hash && window.location.hash.startsWith('#reporte-')) {{
+            if (updateHash && window.location.hash && (window.location.hash.startsWith('#reporte-') || window.location.hash.startsWith('#sjf'))) {{
                 history.pushState(null, '', window.location.pathname + window.location.search);
             }}
         }}
 
-        window.addEventListener('popstate', () => {{
-            const h = window.location.hash;
-            if (h && h.startsWith('#reporte-')) {{
-                const d = h.replace('#reporte-', '');
-                if (REPORTS_DATA && REPORTS_DATA[d]) showReport(d);
-            }} else {{
-                showDashboard();
+        function showSjfDashboard(updateHash = true) {{
+            setTabVisuals('sjf');
+            const rep = document.getElementById('reportView');
+            const dash = document.getElementById('dashboardView');
+            const sjfDash = document.getElementById('sjfDashboardView');
+            if (rep) {{
+                rep.style.display = 'none';
+                rep.innerHTML = '';
             }}
-        }});
+            if (dash) dash.style.display = 'none';
+            if (sjfDash) sjfDash.style.display = 'flex';
+
+            const titleEl = document.getElementById('mainTitleBarText');
+            if (titleEl) titleEl.innerHTML = '⚖️ Jurisprudencias y Tesis (SJF)';
+            const addrEl = document.getElementById('addressBarText');
+            if (addrEl) addrEl.innerText = 'https://sjf-estudiantes-BLOOMS.com';
+
+            document.title = 'SJF Monitor - Jurisprudencias y Tesis';
+            if (updateHash && window.location.hash !== '#sjf') {{
+                history.pushState(null, '', '#sjf');
+            }}
+        }}
+
+        function handleHashRoute() {{
+            const h = window.location.hash || '';
+            if (h.startsWith('#reporte-')) {{
+                const d = h.replace('#reporte-', '');
+                if (REPORTS_DATA && REPORTS_DATA[d]) {{
+                    showReport(d);
+                    return;
+                }}
+            }} else if (h.startsWith('#sjf-')) {{
+                const d = h.replace('#sjf-', '');
+                if (SJF_REPORTS_DATA && SJF_REPORTS_DATA[d]) {{
+                    showSjfReport(d);
+                    return;
+                }}
+            }} else if (h === '#sjf') {{
+                showSjfDashboard(false);
+                return;
+            }}
+            showDashboard(false);
+        }}
+
+        window.addEventListener('popstate', handleHashRoute);
 
         const audio = document.getElementById('bgMusic');
         const btn = document.getElementById('musicBtn');
@@ -2608,15 +3324,11 @@ def actualizar_dashboard(resumenes_dir):
                 updateMusicBtn(false);
             }}
 
-            const h = window.location.hash;
-            if (h && h.startsWith('#reporte-')) {{
-                const d = h.replace('#reporte-', '');
-                if (REPORTS_DATA && REPORTS_DATA[d]) showReport(d);
-            }}
+            handleHashRoute();
         }});
         function filterReports() {{
             const query = document.getElementById('searchInput').value.toLowerCase().trim();
-            const groups = document.querySelectorAll('.month-group');
+            const groups = document.querySelectorAll('#reportsList .month-group');
             if (groups.length > 0) {{
                 groups.forEach((group, idx) => {{
                     const cards = group.querySelectorAll('.report-card');
@@ -2638,10 +3350,37 @@ def actualizar_dashboard(resumenes_dir):
                     }}
                 }});
             }} else {{
-                const cards = document.querySelectorAll('.report-card');
+                const cards = document.querySelectorAll('#reportsList .report-card');
                 cards.forEach(card => {{
                     const text = card.textContent.toLowerCase();
                     card.style.display = text.includes(query) ? 'flex' : 'none';
+                }});
+            }}
+        }}
+
+        function filterSjfReports() {{
+            const input = document.getElementById('sjfSearchInput');
+            const query = input ? input.value.toLowerCase().trim() : '';
+            const groups = document.querySelectorAll('#sjfReportsList .month-group');
+            if (groups.length > 0) {{
+                groups.forEach((group, idx) => {{
+                    const cards = group.querySelectorAll('.report-card');
+                    let visibleCount = 0;
+                    cards.forEach(card => {{
+                        const text = (card.textContent + ' ' + (card.dataset.month || '')).toLowerCase();
+                        const match = !query || text.includes(query);
+                        card.style.display = match ? 'flex' : 'none';
+                        if (match) visibleCount++;
+                    }});
+                    if (!query) {{
+                        group.style.display = 'block';
+                        group.open = (idx === 0);
+                    }} else if (visibleCount > 0) {{
+                        group.style.display = 'block';
+                        group.open = true;
+                    }} else {{
+                        group.style.display = 'none';
+                    }}
                 }});
             }}
         }}
