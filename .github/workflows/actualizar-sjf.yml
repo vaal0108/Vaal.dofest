@@ -2,9 +2,10 @@ name: Actualizar Jurisprudencias y Tesis (SJF)
 
 on:
   schedule:
-    # 17:00 UTC (12:00 PM Cancún/Q.Roo) y 21:00 UTC (4:00 PM Cancún/Q.Roo) cada Viernes
+    # 17:00 UTC (12:00 PM), 21:00 UTC (4:00 PM) y 23:30 UTC (6:30 PM Cancún/Q.Roo) cada Viernes
     - cron: '0 17 * * 5'
     - cron: '0 21 * * 5'
+    - cron: '30 23 * * 5'
   push:
     paths:
       - 'Entradas_SJF/**'
@@ -12,6 +13,10 @@ on:
     inputs:
       fecha:
         description: 'Fecha objetivo YYYY-MM-DD (opcional)'
+        required: false
+        type: string
+      mes:
+        description: 'Mes completo YYYY-MM (opcional, ej. 2026-12)'
         required: false
         type: string
       regenerar:
@@ -49,11 +54,15 @@ jobs:
         GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         TZ: America/Cancun
         INPUT_FECHA: ${{ github.event.inputs.fecha }}
+        INPUT_MES: ${{ github.event.inputs.mes }}
         INPUT_REGENERAR: ${{ github.event.inputs.regenerar }}
       run: |
         ARGS=""
         if [ -n "$INPUT_FECHA" ]; then
           ARGS="$ARGS --fecha $INPUT_FECHA"
+        fi
+        if [ -n "$INPUT_MES" ]; then
+          ARGS="$ARGS --mes $INPUT_MES"
         fi
         if [ "$INPUT_REGENERAR" = "true" ]; then
           ARGS="$ARGS --regenerar"
@@ -63,7 +72,7 @@ jobs:
         EXIT_CODE=$?
         set -e
         if [ $EXIT_CODE -eq 2 ]; then
-          echo "Sin archivos nuevos en Entradas_SJF/. Dashboard sincronizado sin error."
+          echo "Sin criterios nuevos pendientes. Dashboard sincronizado sin error."
           exit 0
         fi
         exit $EXIT_CODE
