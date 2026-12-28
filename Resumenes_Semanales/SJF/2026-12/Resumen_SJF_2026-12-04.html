@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SJF Jurisprudencias y Tesis — 2026-12-04</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: url('../../cursor/roundynormal.cur'), auto !important; }
+        a, button, summary, select, .acc-title, .back-link, .btn-win, .xp-button { cursor: url('../../cursor/roundyhand.cur'), pointer !important; }
+        input { cursor: text !important; }
+        body {
+            font-family: 'Tahoma', 'Verdana', sans-serif;
+            min-height: 100vh;
+            background: url('https://i.imgur.com/U7RICZA.gif') no-repeat center center fixed;
+            background-size: cover;
+            color: #000;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+        .window-frame {
+            width: 880px;
+            max-width: 100%;
+            background: #ece9d8;
+            border: 2px solid #ff69b4;
+            border-radius: 8px 8px 0 0;
+            box-shadow: 2px 2px 12px rgba(219, 39, 119, 0.4);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .title-bar {
+            background: linear-gradient(180deg, #f472b6 0%, #ffb2e2 10%, #ff8fd4 45%, #f472b6 88%, #ec4899 100%);
+            padding: 4px 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #b3006b;
+        }
+        .title-bar-text { color: #fff; font-family: 'VT323', monospace; font-size: 24px; text-shadow: 1px 1px #b3006b; }
+        .btn-win {
+            width: 24px; height: 24px; border: 1px solid #fff; border-radius: 4px; color: #fff; font-weight: bold;
+            background: linear-gradient(180deg, #e3685e, #c33a30); display: flex; align-items: center; justify-content: center;
+        }
+        .content-area { background: #fff; padding: 20px; flex: 1; position: relative; }
+        .back-link { display: inline-block; margin-bottom: 16px; color: #db2777; text-decoration: underline; font-family: 'VT323', monospace; font-size: 22px; }
+        .page-header {
+            background: linear-gradient(180deg, #fff5fa 0%, #f0f8ff 100%);
+            border: 3px solid #7baaff;
+            border-radius: 15px;
+            padding: 18px 20px;
+            margin-bottom: 18px;
+            text-align: center;
+            box-shadow: 2px 2px 0px #5a8bdc;
+        }
+        .page-header h1 { font-family: 'VT323', monospace; font-size: 36px; color: #b3006b; }
+        .page-header .date { font-size: 14px; color: #0055ea; font-weight: bold; margin-top: 4px; }
+        .stats-row { display: flex; justify-content: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+        .stat { padding: 4px 12px; border: 2px dotted #7baaff; border-radius: 10px; font-size: 12px; font-weight: bold; background: #fff; }
+        .stat.juris { color: #db2777; border-color: #ffb2e2; background: #fff5fa; }
+        .stat.aislada { color: #0055ea; border-color: #7baaff; background: #f0f8ff; }
+        .stat.oblig { color: #0f766e; background: #f0fdfa; border-color: #5eead4; }
+        .sjf-filters-bar {
+            background: #fff5fa;
+            border: 2px solid #7baaff;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: 2px 2px 0px #b8d4ff;
+        }
+        .sjf-filter-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .sjf-filter-btn {
+            background: #fff;
+            border: 1px solid #7baaff;
+            color: #003399;
+            border-radius: 12px;
+            padding: 3px 10px;
+            font-family: 'Tahoma', sans-serif;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .sjf-filter-btn.active { background: #ff69b4; color: #fff; border-color: #db2777; }
+        .sjf-filter-materia, .sjf-search-input {
+            border: 2px solid #7baaff;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-family: 'VT323', monospace;
+            font-size: 17px;
+            background: #fff;
+            outline: none;
+        }
+        .sjf-search-input { flex: 1; min-width: 180px; }
+        .sjf-filter-count { font-size: 11px; color: #b3006b; font-weight: bold; margin-left: auto; }
+        .accordion {
+            margin-bottom: 14px;
+            border: 2px solid #ffb2e2;
+            border-radius: 8px;
+            box-shadow: 2px 2px 0px #ff88d0;
+            overflow: hidden;
+        }
+        .accordion summary { padding: 10px; list-style: none; outline: none; font-size: 14px; }
+        .accordion summary::-webkit-details-marker { display: none; }
+        .acc-header { display: flex; align-items: flex-start; gap: 10px; }
+        .acc-title-area { flex: 1; }
+        .pixel-circle {
+            width: 12px; height: 12px; margin-top: 4px;
+            box-shadow: 2px 0 0 inset, -2px 0 0 inset, 0 -2px 0 inset, 0 2px 0 inset;
+            border: 2px solid #000; display: inline-block; flex-shrink: 0;
+        }
+        .pixel-circle.pink, .pixel-circle.purple { background: #ff69b4; }
+        .pixel-circle.cyan { background: #0055ea; }
+        .acc-badge { color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: bold; display: inline-block; margin: 0 4px 4px 0; }
+        .sjf-badge-juris { background: #db2777; }
+        .sjf-badge-aislada { background: #0055ea; }
+        .sjf-badge-obligatoria { background: #0f766e; }
+        .sjf-badge-orientadora { background: #64748b; }
+        .sjf-badge-inst { background: #ec4899; }
+        .sjf-badge-clave { background: #52525b; }
+        .sjf-badge-reg { background: #5a8bdc; }
+        .acc-title { font-size: 13px; }
+        .acc-body { padding: 14px; margin: 0 10px 10px 30px; background: #fff; border: 1px solid #ffb2e2; font-size: 12px; }
+        .acc-meta { background: #fff5fa; padding: 8px; border: 1px dotted #7baaff; margin-bottom: 10px; color: #880e4f; }
+        .acc-summary { margin-bottom: 8px; font-weight: bold; color: #333; }
+        .sjf-detail-line { margin-bottom: 7px; color: #334155; }
+        .acc-body ul { padding-left: 20px; color: #374151; margin: 8px 0; }
+        .acc-body li { margin-bottom: 3px; }
+        .sjf-rubro-box {
+            margin-top: 8px;
+            padding: 8px;
+            background: #f8fafc;
+            border-left: 3px solid #7baaff;
+            font-size: 14px;
+            color: #475569;
+        }
+        .xp-button {
+            background: linear-gradient(180deg, #f4f5f5 0%, #dfdfdf 100%);
+            border: 1px solid #707070;
+            border-radius: 3px;
+            padding: 4px 15px;
+            font-family: 'VT323', monospace;
+            font-size: 16px;
+            color: #000;
+            box-shadow: inset 1px 1px 1px #fff;
+        }
+        .empty-sjf { text-align: center; padding: 28px; color: #b3006b; font-weight: bold; background: #fff5fa; border: 2px dashed #7baaff; border-radius: 10px; }
+        .footer-bar {
+            background: linear-gradient(180deg, #ff99d6 0%, #ff77c7 100%);
+            padding: 8px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 2px solid #fff;
+            color: #fff;
+            font-family: 'VT323', monospace;
+            font-size: 20px;
+        }
+        .corner-gif { position: fixed; bottom: 5px; left: 5px; z-index: 1000; max-width: 140px; }
+        .corner-gif-right { position: fixed; bottom: 5px; right: 5px; z-index: 1000; max-width: 140px; }
+        .floating-jellyfish { position: fixed; top: 0; left: 0; width: 58px; image-rendering: pixelated; z-index: 9998; filter: drop-shadow(0 0 8px rgba(244, 114, 182, 0.65)); will-change: transform; }
+        @media (max-width: 768px) {
+            .window-frame { width: 100% !important; }
+            .content-area { padding: 12px !important; }
+            .acc-body { margin: 0 0 10px 8px !important; padding: 10px !important; }
+            .corner-gif, .corner-gif-right { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="window-frame">
+        <div class="title-bar">
+            <div class="title-bar-text">⚖️ SJF Jurisprudencias y Tesis — 2026-12-04</div>
+            <button class="btn-win" onclick="window.location.href='../../index.html#sjf'">X</button>
+        </div>
+        <div class="content-area">
+            <div class="sjf-report-root">
+                <a href="../../index.html#sjf" class="back-link">← Regresar a Jurisprudencias y Tesis</a>
+                <div class="page-header">
+                    <h1>Jurisprudencias y Tesis (SJF)</h1>
+                    <div class="date">Viernes 4 de diciembre de 2026</div>
+                    <div style="font-family: 'VT323', monospace; font-size: 16px; color: #0055ea; margin-top: 4px;">
+                        * Incluye SCJN, Pleno Regional Región Centro-Sur, 27° Circuito (Q.Roo) y criterios nacionales relevantes.
+                    </div>
+                    <div class="stats-row">
+                        <div class="stat juris">⚖️ 3 Jurisprudencias</div>
+                        <div class="stat aislada">📄 8 Tesis Aisladas</div>
+                        <div class="stat oblig">★ 2 Obligatorias en Q.Roo</div>
+                        <div class="stat">Total: 11</div>
+                    </div>
+                </div>
+
+                <div class="sjf-filters-bar">
+                    <div class="sjf-filter-row">
+                        <strong style="font-size:11px; color:#b3006b;">Tipo:</strong>
+                        <button type="button" class="sjf-filter-btn sjf-filter-tipo active" data-value="all">Todas</button>
+                        <button type="button" class="sjf-filter-btn sjf-filter-tipo" data-value="jurisprudencia">Jurisprudencias</button>
+                        <button type="button" class="sjf-filter-btn sjf-filter-tipo" data-value="tesis aislada">Tesis Aisladas</button>
+                        <span class="sjf-filter-count">Mostrando 11 de 11 criterios</span>
+                    </div>
+                    <div class="sjf-filter-row">
+                        <strong style="font-size:11px; color:#b3006b;">Alcance:</strong>
+                        <button type="button" class="sjf-filter-btn sjf-filter-alcance active" data-value="all">Todas</button>
+                        <button type="button" class="sjf-filter-btn sjf-filter-alcance" data-value="obligatoria">Obligatorias Q.Roo</button>
+                        <button type="button" class="sjf-filter-btn sjf-filter-alcance" data-value="scjn">SCJN</button>
+                        <button type="button" class="sjf-filter-btn sjf-filter-alcance" data-value="qroo">Centro-Sur / 27° Cto.</button>
+                        <button type="button" class="sjf-filter-btn sjf-filter-alcance" data-value="otros">Otros TCC</button>
+                    </div>
+                    <div class="sjf-filter-row">
+                        <select class="sjf-filter-materia">
+                            <option value="">Todas las materias</option>
+                        </select>
+                        <input type="text" class="sjf-search-input" placeholder="Buscar por palabra clave, rubro o Registro Digital...">
+                    </div>
+                </div>
+
+                <div class="sjf-cards-list">
+                    
+            <details class="accordion sjf-card" style="background: #fff0f7;"
+                data-tipo="jurisprudencia"
+                data-instancia="scjn"
+                data-obligatoria="obligatoria en q.roo"
+                data-materias="Administrativa|Amparo"
+                data-search="2033053 p./j. 252/2026 (12a.) improcedencia del amparo indirecto contra el desechamiento del incidente de nulidad de emplazamiento en responsabilidad administrativa. es improcedente el amparo indirecto contra el auto que desecha el incidente de nulidad del emplazamiento en el procedimiento de responsabilidad administrativa se analiza si desechar la nulidad de emplazamiento dentro de un procedimiento de responsabilidad administrativa afecta derechos sustantivos. se resuelve que es un acto procesal intraprocesal que no causa perjuicio de imposible reparación, por lo que el amparo es improcedente. scjn administrativa amparo">
+              <summary>
+                <div class="acc-header">
+                    <div class="pixel-circle pink"></div>
+                    <div class="acc-title-area">
+                        <span class="acc-badge sjf-badge-juris">JURISPRUDENCIA</span>
+                        <span class="acc-badge sjf-badge-obligatoria">★ Obligatoria en Q.Roo</span>
+                        <span class="acc-badge sjf-badge-inst">SCJN</span>
+                        <span class="acc-badge sjf-badge-clave">P./J. 252/2026 (12a.)</span>
+                        <span class="acc-badge sjf-badge-reg">Reg. 2033053</span>
+                        <strong class="acc-title" style="color: #db2777; display: block; margin-top: 4px;">Improcedencia del amparo indirecto contra el desechamiento del incidente de nulidad de emplazamiento en responsabilidad administrativa.</strong>
+                    </div>
+                </div>
+              </summary>
+              <div class="acc-body" style="border-left: 2px dashed #db2777; font-family: 'VT323', monospace; font-size: 18px;">
+                <div class="acc-meta">
+                    <span><strong>Instancia:</strong> Suprema Corte de Justicia de la Nación</span><br>
+                    <span><strong>Materias:</strong> Administrativa, Amparo</span> &nbsp;|&nbsp; <span><strong>Época:</strong> Duodécima Época</span>
+                </div>
+                <p class="acc-summary"><strong>¿De qué trata?</strong> Se analiza si desechar la nulidad de emplazamiento dentro de un procedimiento de responsabilidad administrativa afecta derechos sustantivos. Se resuelve que es un acto procesal intraprocesal que no causa perjuicio de imposible reparación, por lo que el amparo es improcedente.</p>
+                <p class="sjf-detail-line"><strong>Caso / Hechos:</strong> Se promovió un amparo indirecto contra el auto que desechó un incidente de nulidad de emplazamiento en un procedimiento administrativo.</p>
+                <p class="sjf-detail-line"><strong>Aplicación práctica:</strong> Obliga a los litigantes a esperar hasta la resolución definitiva del procedimiento para hacer valer la violación mediante la vía ordinaria correspondiente.</p>
+                <ul><li>El acto reclamado tiene el carácter de intraprocesal.</li><li>No constituye un acto de imposible reparación al no afectar de forma directa derechos sustantivos.</li><li>Las violaciones procesales deben alegarse al impugnar la resolución final.</li></ul>
+                <div class="sjf-rubro-box"><strong>Rubro oficial:</strong> Es improcedente el amparo indirecto contra el auto que desecha el incidente de nulidad del emplazamiento en el procedimiento de responsabilidad administrativa</div>
+                <a href="https://sjf2.scjn.gob.mx/detalle/tesis/2033053" target="_blank" rel="noopener noreferrer" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Ver ficha oficial en el SJF →</a>
+              </div>
+            </details>
+            
+
+            <details class="accordion sjf-card" style="background: #fff0f7;"
+                data-tipo="jurisprudencia"
+                data-instancia="scjn"
+                data-obligatoria="obligatoria en q.roo"
+                data-materias="Constitucional|Administrativa"
+                data-search="2033080 p./j. 250/2026 (12a.) improcedencia de la suspensión definitiva para mantener en el cargo a una magistrada no ratificada. es improcedente la suspensión definitiva para que una magistrada continúe en su cargo después de que terminó su nombramiento y se decidió no renovarlo aborda si procede conceder la suspensión en amparo para que una magistrada permanezca en funciones tras concluir su nombramiento y decidirse su no ratificación. la corte establece que no hay derecho a la ratificación y la suspensión afectaría el interés social en la renovación judicial. scjn constitucional administrativa">
+              <summary>
+                <div class="acc-header">
+                    <div class="pixel-circle pink"></div>
+                    <div class="acc-title-area">
+                        <span class="acc-badge sjf-badge-juris">JURISPRUDENCIA</span>
+                        <span class="acc-badge sjf-badge-obligatoria">★ Obligatoria en Q.Roo</span>
+                        <span class="acc-badge sjf-badge-inst">SCJN</span>
+                        <span class="acc-badge sjf-badge-clave">P./J. 250/2026 (12a.)</span>
+                        <span class="acc-badge sjf-badge-reg">Reg. 2033080</span>
+                        <strong class="acc-title" style="color: #db2777; display: block; margin-top: 4px;">Improcedencia de la suspensión definitiva para mantener en el cargo a una magistrada no ratificada.</strong>
+                    </div>
+                </div>
+              </summary>
+              <div class="acc-body" style="border-left: 2px dashed #db2777; font-family: 'VT323', monospace; font-size: 18px;">
+                <div class="acc-meta">
+                    <span><strong>Instancia:</strong> Suprema Corte de Justicia de la Nación</span><br>
+                    <span><strong>Materias:</strong> Constitucional, Administrativa</span> &nbsp;|&nbsp; <span><strong>Época:</strong> Duodécima Época</span>
+                </div>
+                <p class="acc-summary"><strong>¿De qué trata?</strong> Aborda si procede conceder la suspensión en amparo para que una magistrada permanezca en funciones tras concluir su nombramiento y decidirse su no ratificación. La Corte establece que no hay derecho a la ratificación y la suspensión afectaría el interés social en la renovación judicial.</p>
+                <p class="sjf-detail-line"><strong>Caso / Hechos:</strong> Una magistrada cuyo nombramiento concluyó solicitó la suspensión definitiva para seguir en su puesto tras serle negada la ratificación.</p>
+                <p class="sjf-detail-line"><strong>Aplicación práctica:</strong> Define los límites de la suspensión en materia burocrática-judicial, diferenciando la falta de ratificación expresa de la omisión total de tramitar el procedimiento.</p>
+                <ul><li>No existe un derecho absoluto a la ratificación en el cargo.</li><li>Conceder la suspensión vulnera el interés social y la renovación de los órganos judiciales.</li><li>El supuesto difiere jurídicamente cuando solo existe omisión de iniciar el trámite.</li></ul>
+                <div class="sjf-rubro-box"><strong>Rubro oficial:</strong> Es improcedente la suspensión definitiva para que una magistrada continúe en su cargo después de que terminó su nombramiento y se decidió no renovarlo</div>
+                <a href="https://sjf2.scjn.gob.mx/detalle/tesis/2033080" target="_blank" rel="noopener noreferrer" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Ver ficha oficial en el SJF →</a>
+              </div>
+            </details>
+            
+
+            <details class="accordion sjf-card" style="background: #fff0f7;"
+                data-tipo="jurisprudencia"
+                data-instancia="pleno regional (otra región)"
+                data-obligatoria="orientadora"
+                data-materias="Común|Procesal"
+                data-search="2033050 pr.p.t.cn. j/5 k (12a.) la simple amistad previa entre juzgador y autoridad no basta para declarar un impedimento por falta de imparcialidad. la amistad entre una persona juzgadora y una autoridad responsable no es suficiente para demostrar que existe riesgo de que pierda su imparcialidad al resolver el juicio el pleno regional analiza si una relación laboral o académica anterior afecta la imparcialidad judicial. se resuelve que se requieren circunstancias adicionales y objetivas para demostrar un riesgo real y apartar al juzgador del caso. pleno regional (otra región) común procesal">
+              <summary>
+                <div class="acc-header">
+                    <div class="pixel-circle pink"></div>
+                    <div class="acc-title-area">
+                        <span class="acc-badge sjf-badge-juris">JURISPRUDENCIA</span>
+                        <span class="acc-badge sjf-badge-orientadora">Orientadora</span>
+                        <span class="acc-badge sjf-badge-inst">Pleno Regional (Otra Región)</span>
+                        <span class="acc-badge sjf-badge-clave">PR.P.T.CN. J/5 K (12a.)</span>
+                        <span class="acc-badge sjf-badge-reg">Reg. 2033050</span>
+                        <strong class="acc-title" style="color: #db2777; display: block; margin-top: 4px;">La simple amistad previa entre juzgador y autoridad no basta para declarar un impedimento por falta de imparcialidad.</strong>
+                    </div>
+                </div>
+              </summary>
+              <div class="acc-body" style="border-left: 2px dashed #db2777; font-family: 'VT323', monospace; font-size: 18px;">
+                <div class="acc-meta">
+                    <span><strong>Instancia:</strong> Plenos Regionales de Circuito</span><br>
+                    <span><strong>Materias:</strong> Común, Procesal</span> &nbsp;|&nbsp; <span><strong>Época:</strong> Duodécima Época</span>
+                </div>
+                <p class="acc-summary"><strong>¿De qué trata?</strong> El Pleno Regional analiza si una relación laboral o académica anterior afecta la imparcialidad judicial. Se resuelve que se requieren circunstancias adicionales y objetivas para demostrar un riesgo real y apartar al juzgador del caso.</p>
+                <p class="sjf-detail-line"><strong>Caso / Hechos:</strong> Se planteó un impedimento contra una persona juzgadora argumentando una relación de amistad o pasado laboral con una autoridad responsable.</p>
+                <p class="sjf-detail-line"><strong>Aplicación práctica:</strong> En materia procesal, evita que se utilicen recusaciones infundadas basadas en simples contactos profesionales previos del juzgador.</p>
+                <ul><li>El antecedente laboral o académico no presume parcialidad por sí solo.</li><li>Se exigen pruebas o circunstancias objetivas adicionales.</li><li>Cada caso debe analizarse de manera particular.</li></ul>
+                <div class="sjf-rubro-box"><strong>Rubro oficial:</strong> La amistad entre una persona juzgadora y una autoridad responsable no es suficiente para demostrar que existe riesgo de que pierda su imparcialidad al resolver el juicio</div>
+                <a href="https://sjf2.scjn.gob.mx/detalle/tesis/2033050" target="_blank" rel="noopener noreferrer" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Ver ficha oficial en el SJF →</a>
+              </div>
+            </details>
+            
+
+            <details class="accordion sjf-card" style="background: #f0f8ff;"
+                data-tipo="tesis aislada"
+                data-instancia="tcc (otro circuito)"
+                data-obligatoria="orientadora"
+                data-materias="Civil|Procesal"
+                data-search="2033020 i.10o.c.30 c (12a.) basta con indicios de fraude o colusión para admitir la demanda de nulidad de juicio concluido. la demanda de nulidad de juicio concluido debe admitirse cuando los hechos narrados puedan constituir colusión o fraude, sin exigir que se prueben desde el inicio el tribunal examina los requisitos de procedencia para la nulidad de juicio concluido ante sentencias firmes obtenidas mediante fraude. se determina que no se debe exigir prueba plena desde el inicio, sino solo indicios razonables. tcc (otro circuito) civil procesal">
+              <summary>
+                <div class="acc-header">
+                    <div class="pixel-circle cyan"></div>
+                    <div class="acc-title-area">
+                        <span class="acc-badge sjf-badge-aislada">TESIS AISLADA</span>
+                        <span class="acc-badge sjf-badge-orientadora">Orientadora</span>
+                        <span class="acc-badge sjf-badge-inst">TCC (Otro Circuito)</span>
+                        <span class="acc-badge sjf-badge-clave">I.10o.C.30 C (12a.)</span>
+                        <span class="acc-badge sjf-badge-reg">Reg. 2033020</span>
+                        <strong class="acc-title" style="color: #0055ea; display: block; margin-top: 4px;">Basta con indicios de fraude o colusión para admitir la demanda de nulidad de juicio concluido.</strong>
+                    </div>
+                </div>
+              </summary>
+              <div class="acc-body" style="border-left: 2px dashed #0055ea; font-family: 'VT323', monospace; font-size: 18px;">
+                <div class="acc-meta">
+                    <span><strong>Instancia:</strong> Tribunales Colegiados de Circuito</span><br>
+                    <span><strong>Materias:</strong> Civil, Procesal</span> &nbsp;|&nbsp; <span><strong>Época:</strong> Duodécima Época</span>
+                </div>
+                <p class="acc-summary"><strong>¿De qué trata?</strong> El tribunal examina los requisitos de procedencia para la nulidad de juicio concluido ante sentencias firmes obtenidas mediante fraude. Se determina que no se debe exigir prueba plena desde el inicio, sino solo indicios razonables.</p>
+                <p class="sjf-detail-line"><strong>Caso / Hechos:</strong> Se promovió un juicio de nulidad contra una sentencia firme alegando colusión procesal, pero se exigía probar el fraude desde la presentación de la demanda.</p>
+                <p class="sjf-detail-line"><strong>Aplicación práctica:</strong> Facilita el acceso a este recurso extraordinario en litigio civil, evitando exigir cargas probatorias imposibles en la admisión.</p>
+                <ul><li>Combate la cosa juzgada aparente o fraudulenta.</li><li>Solo se requieren hechos que hagan suponer una maniobra fraudulenta.</li><li>La demostración formal del fondo corresponde a etapas posteriores.</li></ul>
+                <div class="sjf-rubro-box"><strong>Rubro oficial:</strong> La demanda de nulidad de juicio concluido debe admitirse cuando los hechos narrados puedan constituir colusión o fraude, sin exigir que se prueben desde el inicio</div>
+                <a href="https://sjf2.scjn.gob.mx/detalle/tesis/2033020" target="_blank" rel="noopener noreferrer" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Ver ficha oficial en el SJF →</a>
+              </div>
+            </details>
+            
+
+            <details class="accordion sjf-card" style="background: #f0f8ff;"
+                data-tipo="tesis aislada"
+                data-instancia="tcc (otro circuito)"
+                data-obligatoria="orientadora"
+                data-materias="Familiar|Derechos Humanos"
+                data-search="2033023 i.10o.c.31 c (12a.) prohibición del adultocentrismo en juicios que involucren derechos de niñas, niños y adolescentes. cualquier juicio que involucren derechos de menor, debe evitarse el adultocentrismo porque puede hacer que las decisiones judiciales ignoren sus necesidades, opiniones y derechos se analiza cómo los sesgos adultos afectan las decisiones judiciales sobre la infancia. el tribunal ordena evitar estereotipos y garantizar la participación activa de menores de edad en los procedimientos que les afectan. tcc (otro circuito) familiar derechos humanos">
+              <summary>
+                <div class="acc-header">
+                    <div class="pixel-circle cyan"></div>
+                    <div class="acc-title-area">
+                        <span class="acc-badge sjf-badge-aislada">TESIS AISLADA</span>
+                        <span class="acc-badge sjf-badge-orientadora">Orientadora</span>
+                        <span class="acc-badge sjf-badge-inst">TCC (Otro Circuito)</span>
+                        <span class="acc-badge sjf-badge-clave">I.10o.C.31 C (12a.)</span>
+                        <span class="acc-badge sjf-badge-reg">Reg. 2033023</span>
+                        <strong class="acc-title" style="color: #0055ea; display: block; margin-top: 4px;">Prohibición del adultocentrismo en juicios que involucren derechos de niñas, niños y adolescentes.</strong>
+                    </div>
+                </div>
+              </summary>
+              <div class="acc-body" style="border-left: 2px dashed #0055ea; font-family: 'VT323', monospace; font-size: 18px;">
+                <div class="acc-meta">
+                    <span><strong>Instancia:</strong> Tribunales Colegiados de Circuito</span><br>
+                    <span><strong>Materias:</strong> Familiar, Derechos Humanos</span> &nbsp;|&nbsp; <span><strong>Época:</strong> Duodécima Época</span>
+                </div>
+                <p class="acc-summary"><strong>¿De qué trata?</strong> Se analiza cómo los sesgos adultos afectan las decisiones judiciales sobre la infancia. El tribunal ordena evitar estereotipos y garantizar la participación activa de menores de edad en los procedimientos que les afectan.</p>
+                <p class="sjf-detail-line"><strong>Caso / Hechos:</strong> Un tribunal resolvió sobre custodia y convivencia familiar decidiendo unilateralmente por los menores sin escuchar debidamente sus opiniones ni necesidades.</p>
+                <p class="sjf-detail-line"><strong>Aplicación práctica:</strong> Guía obligatoria para abogados y jueces en juicios familiares para incorporar perspectiva de infancia y escuchar genuinamente a los menores.</p>
+                <ul><li>El adultocentrismo invisibiliza las necesidades reales de la infancia.</li><li>Se debe garantizar la participación de niñas, niños y adolescentes.</li><li>Protege de manera efectiva el interés superior del menor.</li></ul>
+                <div class="sjf-rubro-box"><strong>Rubro oficial:</strong> Cualquier juicio que involucren derechos de menor, debe evitarse el adultocentrismo porque puede hacer que las decisiones judiciales ignoren sus necesidades, opiniones y derechos</div>
+                <a href="https://sjf2.scjn.gob.mx/detalle/tesis/2033023" target="_blank" rel="noopener noreferrer" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Ver ficha oficial en el SJF →</a>
+              </div>
+            </details>
+            
+
+            <details class="accordion sjf-card" style="background: #f0f8ff;"
+                data-tipo="tesis aislada"
+                data-instancia="tcc (otro circuito)"
+                data-obligatoria="orientadora"
+                data-materias="Civil|Mercantil"
+                data-search="2033036 i.14o.c.6 c (11a.) la aseguradora pierde el derecho a negar el pago si conocía las omisiones del asegurado antes del siniestro la aseguradora no puede evitar el pago del seguro cuando conocía o debía conocer la información que el asegurado omitió o declaró incorrectamente, incluso si esta influyó en el siniestro se analiza si una aseguradora puede liberarse de su obligación de pago argumentando que el asegurado dio información incorrecta. el tribunal determina que si la empresa conocía la falla, siguió cobrando la prima y no aclaró el contrato, actuó de mala fe y se entiende que renunció a ese derecho. tcc (otro circuito) civil mercantil">
+              <summary>
+                <div class="acc-header">
+                    <div class="pixel-circle cyan"></div>
+                    <div class="acc-title-area">
+                        <span class="acc-badge sjf-badge-aislada">TESIS AISLADA</span>
+                        <span class="acc-badge sjf-badge-orientadora">Orientadora</span>
+                        <span class="acc-badge sjf-badge-inst">TCC (Otro Circuito)</span>
+                        <span class="acc-badge sjf-badge-clave">I.14o.C.6 C (11a.)</span>
+                        <span class="acc-badge sjf-badge-reg">Reg. 2033036</span>
+                        <strong class="acc-title" style="color: #0055ea; display: block; margin-top: 4px;">La aseguradora pierde el derecho a negar el pago si conocía las omisiones del asegurado antes del siniestro</strong>
+                    </div>
+                </div>
+              </summary>
+              <div class="acc-body" style="border-left: 2px dashed #0055ea; font-family: 'VT323', monospace; font-size: 18px;">
+                <div class="acc-meta">
+                    <span><strong>Instancia:</strong> Tribunales Colegiados de Circuito</span><br>
+                    <span><strong>Materias:</strong> Civil, Mercantil</span> &nbsp;|&nbsp; <span><strong>Época:</strong> Duodécima Época</span>
+                </div>
+                <p class="acc-summary"><strong>¿De qué trata?</strong> Se analiza si una aseguradora puede liberarse de su obligación de pago argumentando que el asegurado dio información incorrecta. El tribunal determina que si la empresa conocía la falla, siguió cobrando la prima y no aclaró el contrato, actuó de mala fe y se entiende que renunció a ese derecho.</p>
+                <p class="sjf-detail-line"><strong>Caso / Hechos:</strong> Una aseguradora pretendió negar el pago de un siniestro basándose en datos incorrectos proporcionados por el asegurado que ella misma conocía con anterioridad.</p>
+                <p class="sjf-detail-line"><strong>Aplicación práctica:</strong> En litigio mercantil o de seguros, permite exigir el cumplimiento forzoso del contrato demostrando la aceptación tácita de la empresa a pesar de los errores en la declaración.</p>
+                <ul><li>El contrato de seguro exige buena fe mutua entre las partes.</li><li>La aseguradora debe aclarar o modificar el contrato si detecta errores antes del siniestro.</li><li>Continuar cobrando la prima con conocimiento de la omisión equivale a una renuncia para negar el pago.</li></ul>
+                <div class="sjf-rubro-box"><strong>Rubro oficial:</strong> La aseguradora no puede evitar el pago del seguro cuando conocía o debía conocer la información que el asegurado omitió o declaró incorrectamente, incluso si esta influyó en el siniestro</div>
+                <a href="https://sjf2.scjn.gob.mx/detalle/tesis/2033036" target="_blank" rel="noopener noreferrer" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Ver ficha oficial en el SJF →</a>
+              </div>
+            </details>
+            
+
+            <details class="accordion sjf-card" style="background: #f0f8ff;"
+                data-tipo="tesis aislada"
+                data-instancia="tcc (otro circuito)"
+                data-obligatoria="orientadora"
+                data-materias="Amparo"
+                data-search="2033049 vi.3o.a.9 k (12a.) improcedencia de notificaciones electrónicas en el amparo cuando el usuario corresponde a una persona no autorizada en autos en el juicio de amparo, no procede autorizar el acceso al expediente electrónico ni las notificaciones por esa vía si el usuario proporcionado corresponde a una persona no designada en autos se resuelve sobre la legalidad de usar cuentas del portal de servicios en línea que no coinciden con las personas designadas formalmente en el juicio. el tribunal establece que el registro es personalísimo y usar datos de terceros vulnera la seguridad jurídica y la certeza en los plazos. tcc (otro circuito) amparo">
+              <summary>
+                <div class="acc-header">
+                    <div class="pixel-circle cyan"></div>
+                    <div class="acc-title-area">
+                        <span class="acc-badge sjf-badge-aislada">TESIS AISLADA</span>
+                        <span class="acc-badge sjf-badge-orientadora">Orientadora</span>
+                        <span class="acc-badge sjf-badge-inst">TCC (Otro Circuito)</span>
+                        <span class="acc-badge sjf-badge-clave">VI.3o.A.9 K (12a.)</span>
+                        <span class="acc-badge sjf-badge-reg">Reg. 2033049</span>
+                        <strong class="acc-title" style="color: #0055ea; display: block; margin-top: 4px;">Improcedencia de notificaciones electrónicas en el amparo cuando el usuario corresponde a una persona no autorizada en autos</strong>
+                    </div>
+                </div>
+              </summary>
+              <div class="acc-body" style="border-left: 2px dashed #0055ea; font-family: 'VT323', monospace; font-size: 18px;">
+                <div class="acc-meta">
+                    <span><strong>Instancia:</strong> Tribunales Colegiados de Circuito</span><br>
+                    <span><strong>Materias:</strong> Amparo</span> &nbsp;|&nbsp; <span><strong>Época:</strong> Duodécima Época</span>
+                </div>
+                <p class="acc-summary"><strong>¿De qué trata?</strong> Se resuelve sobre la legalidad de usar cuentas del Portal de Servicios en Línea que no coinciden con las personas designadas formalmente en el juicio. El tribunal establece que el registro es personalísimo y usar datos de terceros vulnera la seguridad jurídica y la certeza en los plazos.</p>
+                <p class="sjf-detail-line"><strong>Caso / Hechos:</strong> Se solicitó autorizar el acceso y notificaciones electrónicas mediante un usuario perteneciente a una persona que no tenía el carácter de autorizada en el expediente.</p>
+                <p class="sjf-detail-line"><strong>Aplicación práctica:</strong> Al tramitar un amparo, obliga a verificar estrictamente que los datos y nombres en el portal web coincidan con los autorizados oficialmente en el auto correspondiente.</p>
+                <ul><li>El registro en el portal en línea es personalísimo y ligado a la FIEL y CURP.</li><li>Debe existir perfecta coincidencia entre el autorizado en autos y la cuenta de usuario.</li><li>Notificar a personas ajenas afecta la confidencialidad y genera incertidumbre en los plazos procesales.</li></ul>
+                <div class="sjf-rubro-box"><strong>Rubro oficial:</strong> En el juicio de amparo, no procede autorizar el acceso al expediente electrónico ni las notificaciones por esa vía si el usuario proporcionado corresponde a una persona no designada en autos</div>
+                <a href="https://sjf2.scjn.gob.mx/detalle/tesis/2033049" target="_blank" rel="noopener noreferrer" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Ver ficha oficial en el SJF →</a>
+              </div>
+            </details>
+            
+
+            <details class="accordion sjf-card" style="background: #f0f8ff;"
+                data-tipo="tesis aislada"
+                data-instancia="tcc (otro circuito)"
+                data-obligatoria="orientadora"
+                data-materias="Civil|Familiar|Derechos Humanos"
+                data-search="2033056 xiv.c.a.2 c (12a.) obligación de juzgar con perspectiva de infancia y género en juicios de nulidad de matrimonio de menores de edad los juicios donde una mujer demanda la nulidad del matrimonio celebrado siendo menor de edad, por falta de consentimiento, deben juzgarse con perspectivas de infancia y de género se aborda la demanda de nulidad de un matrimonio celebrado cuando la quejosa era menor de edad por falta de consentimiento. el criterio obliga a los jueces a analizar el contexto sociocultural, familiar y posibles violencias para determinar si existió una voluntad verdaderamente libre. tcc (otro circuito) civil familiar derechos humanos">
+              <summary>
+                <div class="acc-header">
+                    <div class="pixel-circle cyan"></div>
+                    <div class="acc-title-area">
+                        <span class="acc-badge sjf-badge-aislada">TESIS AISLADA</span>
+                        <span class="acc-badge sjf-badge-orientadora">Orientadora</span>
+                        <span class="acc-badge sjf-badge-inst">TCC (Otro Circuito)</span>
+                        <span class="acc-badge sjf-badge-clave">XIV.C.A.2 C (12a.)</span>
+                        <span class="acc-badge sjf-badge-reg">Reg. 2033056</span>
+                        <strong class="acc-title" style="color: #0055ea; display: block; margin-top: 4px;">Obligación de juzgar con perspectiva de infancia y género en juicios de nulidad de matrimonio de menores de edad</strong>
+                    </div>
+                </div>
+              </summary>
+              <div class="acc-body" style="border-left: 2px dashed #0055ea; font-family: 'VT323', monospace; font-size: 18px;">
+                <div class="acc-meta">
+                    <span><strong>Instancia:</strong> Tribunales Colegiados de Circuito</span><br>
+                    <span><strong>Materias:</strong> Civil, Familiar, Derechos Humanos</span> &nbsp;|&nbsp; <span><strong>Época:</strong> Duodécima Época</span>
+                </div>
+                <p class="acc-summary"><strong>¿De qué trata?</strong> Se aborda la demanda de nulidad de un matrimonio celebrado cuando la quejosa era menor de edad por falta de consentimiento. El criterio obliga a los jueces a analizar el contexto sociocultural, familiar y posibles violencias para determinar si existió una voluntad verdaderamente libre.</p>
+                <p class="sjf-detail-line"><strong>Caso / Hechos:</strong> Una mujer demandó la nulidad de su matrimonio celebrado durante su minoría de edad alegando falta de consentimiento libre.</p>
+                <p class="sjf-detail-line"><strong>Aplicación práctica:</strong> En la práctica judicial y litigio familiar, obliga a ofrecer y valorar pruebas contextuales sobre situaciones de subordinación, violencia o estigmas que anularon la libertad de decisión.</p>
+                <ul><li>Se debe juzgar bajo los principios de perspectiva de infancia y de género.</li><li>Es necesario examinar si presiones, desigualdades o violencia impidieron una voluntad libre.</li><li>Se protege el libre desarrollo de la personalidad frente a matrimonios celebrados en vulnerabilidad.</li></ul>
+                <div class="sjf-rubro-box"><strong>Rubro oficial:</strong> Los juicios donde una mujer demanda la nulidad del matrimonio celebrado siendo menor de edad, por falta de consentimiento, deben juzgarse con perspectivas de infancia y de género</div>
+                <a href="https://sjf2.scjn.gob.mx/detalle/tesis/2033056" target="_blank" rel="noopener noreferrer" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Ver ficha oficial en el SJF →</a>
+              </div>
+            </details>
+            
+
+            <details class="accordion sjf-card" style="background: #f0f8ff;"
+                data-tipo="tesis aislada"
+                data-instancia="tcc (otro circuito)"
+                data-obligatoria="orientadora"
+                data-materias="Civil|Mercantil"
+                data-search="2033064 i.14o.c.11 c (11a.) la prescripción en contratos de seguro se suspende de forma excepcional por fuerza mayor ante imposibilidad real de reclamar en los contratos de seguro, el cómputo de la prescripción admite suspensión excepcional por fuerza mayor respecto de derechos que el titular no tenga posibilidad real de reclamar judicialmente se analiza si el plazo de prescripción negativa en seguros puede suspenderse. el tribunal concluye que la regla general cede ante casos de fuerza mayor absoluta y objetiva que impidan materialmente al titular acudir a los tribunales a exigir su derecho. tcc (otro circuito) civil mercantil">
+              <summary>
+                <div class="acc-header">
+                    <div class="pixel-circle cyan"></div>
+                    <div class="acc-title-area">
+                        <span class="acc-badge sjf-badge-aislada">TESIS AISLADA</span>
+                        <span class="acc-badge sjf-badge-orientadora">Orientadora</span>
+                        <span class="acc-badge sjf-badge-inst">TCC (Otro Circuito)</span>
+                        <span class="acc-badge sjf-badge-clave">I.14o.C.11 C (11a.)</span>
+                        <span class="acc-badge sjf-badge-reg">Reg. 2033064</span>
+                        <strong class="acc-title" style="color: #0055ea; display: block; margin-top: 4px;">La prescripción en contratos de seguro se suspende de forma excepcional por fuerza mayor ante imposibilidad real de reclamar</strong>
+                    </div>
+                </div>
+              </summary>
+              <div class="acc-body" style="border-left: 2px dashed #0055ea; font-family: 'VT323', monospace; font-size: 18px;">
+                <div class="acc-meta">
+                    <span><strong>Instancia:</strong> Tribunales Colegiados de Circuito</span><br>
+                    <span><strong>Materias:</strong> Civil, Mercantil</span> &nbsp;|&nbsp; <span><strong>Época:</strong> Duodécima Época</span>
+                </div>
+                <p class="acc-summary"><strong>¿De qué trata?</strong> Se analiza si el plazo de prescripción negativa en seguros puede suspenderse. El tribunal concluye que la regla general cede ante casos de fuerza mayor absoluta y objetiva que impidan materialmente al titular acudir a los tribunales a exigir su derecho.</p>
+                <p class="sjf-detail-line"><strong>Caso / Hechos:</strong> Un asegurado enfrentó un impedimento absoluto y externo que le obstaculizó reclamar judicialmente sus derechos dentro del plazo ordinario de prescripción.</p>
+                <p class="sjf-detail-line"><strong>Aplicación práctica:</strong> Permite a los litigantes justificar la presentación extemporánea de demandas cuando existieron causas de fuerza mayor insuperables que bloquearon el acceso a la justicia.</p>
+                <ul><li>La prescripción no puede correr contra quien se encuentra imposibilitado para obrar.</li><li>La fuerza mayor debe ser objetiva, externa, inevitable y ajena a la voluntad del acreedor.</li><li>Busca proteger el acceso a la tutela judicial efectiva frente a rigideces excesivas del plazo.</li></ul>
+                <div class="sjf-rubro-box"><strong>Rubro oficial:</strong> En los contratos de seguro, el cómputo de la prescripción admite suspensión excepcional por fuerza mayor respecto de derechos que el titular no tenga posibilidad real de reclamar judicialmente</div>
+                <a href="https://sjf2.scjn.gob.mx/detalle/tesis/2033064" target="_blank" rel="noopener noreferrer" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Ver ficha oficial en el SJF →</a>
+              </div>
+            </details>
+            
+
+            <details class="accordion sjf-card" style="background: #f0f8ff;"
+                data-tipo="tesis aislada"
+                data-instancia="tcc (otro circuito)"
+                data-obligatoria="orientadora"
+                data-materias="Amparo"
+                data-search="2033073 i.5o.a.4 k (12a.) prohibición de fragmentar la litis en el amparo mediante el sobreseimiento cuando existe ampliación de demanda por actos vinculados en el juicio de amparo, el sobreseimiento no debe fragmentar la litis cuando se amplía la demanda respecto de actos estrechamente vinculados con los originalmente reclamados se determina si es correcto sobreseer por un acto originario (como una omisión) cuando la autoridad ya dio respuesta y el quejoso amplía su demanda contra esa contestación. el tribunal señala que romper la unidad del juicio afecta la defensa adecuada, especialmente en grupos vulnerables. tcc (otro circuito) amparo">
+              <summary>
+                <div class="acc-header">
+                    <div class="pixel-circle cyan"></div>
+                    <div class="acc-title-area">
+                        <span class="acc-badge sjf-badge-aislada">TESIS AISLADA</span>
+                        <span class="acc-badge sjf-badge-orientadora">Orientadora</span>
+                        <span class="acc-badge sjf-badge-inst">TCC (Otro Circuito)</span>
+                        <span class="acc-badge sjf-badge-clave">I.5o.A.4 K (12a.)</span>
+                        <span class="acc-badge sjf-badge-reg">Reg. 2033073</span>
+                        <strong class="acc-title" style="color: #0055ea; display: block; margin-top: 4px;">Prohibición de fragmentar la litis en el amparo mediante el sobreseimiento cuando existe ampliación de demanda por actos vinculados</strong>
+                    </div>
+                </div>
+              </summary>
+              <div class="acc-body" style="border-left: 2px dashed #0055ea; font-family: 'VT323', monospace; font-size: 18px;">
+                <div class="acc-meta">
+                    <span><strong>Instancia:</strong> Tribunales Colegiados de Circuito</span><br>
+                    <span><strong>Materias:</strong> Amparo</span> &nbsp;|&nbsp; <span><strong>Época:</strong> Duodécima Época</span>
+                </div>
+                <p class="acc-summary"><strong>¿De qué trata?</strong> Se determina si es correcto sobreseer por un acto originario (como una omisión) cuando la autoridad ya dio respuesta y el quejoso amplía su demanda contra esa contestación. El tribunal señala que romper la unidad del juicio afecta la defensa adecuada, especialmente en grupos vulnerables.</p>
+                <p class="sjf-detail-line"><strong>Caso / Hechos:</strong> Una autoridad rindió informe justificado respondiendo a una omisión reclamada en amparo, pero el juzgador sobreseyó la omisión y rechazó la ampliación de demanda.</p>
+                <p class="sjf-detail-line"><strong>Aplicación práctica:</strong> En el amparo, protege la continuidad del juicio al impedir que los jueces desechen ampliaciones estrechamente relacionadas con el acto reclamado inicial.</p>
+                <ul><li>No se debe fragmentar la litis si el nuevo acto deriva directamente del reclamado.</li><li>La ampliación de demanda permite controvertir la respuesta dada en el informe justificado.</li><li>Se tutela de manera reforzada el derecho de defensa adecuada y acceso a la justicia, sobre todo para personas con discapacidad.</li></ul>
+                <div class="sjf-rubro-box"><strong>Rubro oficial:</strong> En el juicio de amparo, el sobreseimiento no debe fragmentar la litis cuando se amplía la demanda respecto de actos estrechamente vinculados con los originalmente reclamados</div>
+                <a href="https://sjf2.scjn.gob.mx/detalle/tesis/2033073" target="_blank" rel="noopener noreferrer" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Ver ficha oficial en el SJF →</a>
+              </div>
+            </details>
+            
+
+            <details class="accordion sjf-card" style="background: #f0f8ff;"
+                data-tipo="tesis aislada"
+                data-instancia="tcc (otro circuito)"
+                data-obligatoria="orientadora"
+                data-materias="Constitucional|Amparo"
+                data-search="2033075 xi.1o.a.t.1 k (12a.) procedencia de la suplencia de la queja a favor de un menor de edad aun después de su fallecimiento. en el juicio de amparo indirecto, es procedente la suplencia de la queja deficiente a favor de un menor de edad a pesar de su fallecimiento aborda si el principio del interés superior de la niñez y la suplencia de la queja operan en favor de un menor de edad fallecido. el tribunal determina que la muerte no extingue la protección de ciertos derechos de la personalidad, subsistiendo garantías para salvaguardar su dignidad, honra, memoria e imagen. tcc (otro circuito) constitucional amparo">
+              <summary>
+                <div class="acc-header">
+                    <div class="pixel-circle cyan"></div>
+                    <div class="acc-title-area">
+                        <span class="acc-badge sjf-badge-aislada">TESIS AISLADA</span>
+                        <span class="acc-badge sjf-badge-orientadora">Orientadora</span>
+                        <span class="acc-badge sjf-badge-inst">TCC (Otro Circuito)</span>
+                        <span class="acc-badge sjf-badge-clave">XI.1o.A.T.1 K (12a.)</span>
+                        <span class="acc-badge sjf-badge-reg">Reg. 2033075</span>
+                        <strong class="acc-title" style="color: #0055ea; display: block; margin-top: 4px;">Procedencia de la suplencia de la queja a favor de un menor de edad aun después de su fallecimiento.</strong>
+                    </div>
+                </div>
+              </summary>
+              <div class="acc-body" style="border-left: 2px dashed #0055ea; font-family: 'VT323', monospace; font-size: 18px;">
+                <div class="acc-meta">
+                    <span><strong>Instancia:</strong> Tribunales Colegiados de Circuito</span><br>
+                    <span><strong>Materias:</strong> Constitucional, Amparo</span> &nbsp;|&nbsp; <span><strong>Época:</strong> Duodécima Época</span>
+                </div>
+                <p class="acc-summary"><strong>¿De qué trata?</strong> Aborda si el principio del interés superior de la niñez y la suplencia de la queja operan en favor de un menor de edad fallecido. El tribunal determina que la muerte no extingue la protección de ciertos derechos de la personalidad, subsistiendo garantías para salvaguardar su dignidad, honra, memoria e imagen.</p>
+                <p class="sjf-detail-line"><strong>Caso / Hechos:</strong> Se promovió un juicio de amparo indirecto relacionado con la protección de los derechos de la personalidad e imagen de un menor de edad que falleció.</p>
+                <p class="sjf-detail-line"><strong>Aplicación práctica:</strong> En el litigio de amparo, los abogados deben invocar los derechos post mortem y la suplencia de la queja cuando se afecte la memoria o imagen de un menor fallecido.</p>
+                <ul><li>La muerte del menor no extingue la protección de sus derechos de la personalidad.</li><li>Subsisten garantías como la dignidad, honra, intimidad y memoria como prolongación de su personalidad.</li><li>Es procedente la suplencia de la queja deficiente en favor de menores aun después de su fallecimiento.</li></ul>
+                <div class="sjf-rubro-box"><strong>Rubro oficial:</strong> En el juicio de amparo indirecto, es procedente la suplencia de la queja deficiente a favor de un menor de edad a pesar de su fallecimiento</div>
+                <a href="https://sjf2.scjn.gob.mx/detalle/tesis/2033075" target="_blank" rel="noopener noreferrer" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Ver ficha oficial en el SJF →</a>
+              </div>
+            </details>
+            
+                </div>
+                <script type="application/json" id="sjf-report-data">[{"registro_digital": "2033053", "clave_tesis": "P./J. 252/2026 (12a.)", "tipo_criterio": "Jurisprudencia", "instancia": "Suprema Corte de Justicia de la Nación", "instancia_corta": "SCJN", "obligatoriedad_qroo": "Obligatoria en Q.Roo", "nivel_alerta": "Alta", "epoca": "Duodécima Época", "fecha_publicacion": "2026-12-04", "rubro_oficial": "Es improcedente el amparo indirecto contra el auto que desecha el incidente de nulidad del emplazamiento en el procedimiento de responsabilidad administrativa", "url": "https://sjf2.scjn.gob.mx/detalle/tesis/2033053", "titulo_claro": "Improcedencia del amparo indirecto contra el desechamiento del incidente de nulidad de emplazamiento en responsabilidad administrativa.", "de_que_trata": "Se analiza si desechar la nulidad de emplazamiento dentro de un procedimiento de responsabilidad administrativa afecta derechos sustantivos. Se resuelve que es un acto procesal intraprocesal que no causa perjuicio de imposible reparación, por lo que el amparo es improcedente.", "hechos_resumen": "Se promovió un amparo indirecto contra el auto que desechó un incidente de nulidad de emplazamiento en un procedimiento administrativo.", "criterio_practico": "Obliga a los litigantes a esperar hasta la resolución definitiva del procedimiento para hacer valer la violación mediante la vía ordinaria correspondiente.", "materias": ["Administrativa", "Amparo"], "puntos_clave": ["El acto reclamado tiene el carácter de intraprocesal.", "No constituye un acto de imposible reparación al no afectar de forma directa derechos sustantivos.", "Las violaciones procesales deben alegarse al impugnar la resolución final."]}, {"registro_digital": "2033080", "clave_tesis": "P./J. 250/2026 (12a.)", "tipo_criterio": "Jurisprudencia", "instancia": "Suprema Corte de Justicia de la Nación", "instancia_corta": "SCJN", "obligatoriedad_qroo": "Obligatoria en Q.Roo", "nivel_alerta": "Alta", "epoca": "Duodécima Época", "fecha_publicacion": "2026-12-04", "rubro_oficial": "Es improcedente la suspensión definitiva para que una magistrada continúe en su cargo después de que terminó su nombramiento y se decidió no renovarlo", "url": "https://sjf2.scjn.gob.mx/detalle/tesis/2033080", "titulo_claro": "Improcedencia de la suspensión definitiva para mantener en el cargo a una magistrada no ratificada.", "de_que_trata": "Aborda si procede conceder la suspensión en amparo para que una magistrada permanezca en funciones tras concluir su nombramiento y decidirse su no ratificación. La Corte establece que no hay derecho a la ratificación y la suspensión afectaría el interés social en la renovación judicial.", "hechos_resumen": "Una magistrada cuyo nombramiento concluyó solicitó la suspensión definitiva para seguir en su puesto tras serle negada la ratificación.", "criterio_practico": "Define los límites de la suspensión en materia burocrática-judicial, diferenciando la falta de ratificación expresa de la omisión total de tramitar el procedimiento.", "materias": ["Constitucional", "Administrativa"], "puntos_clave": ["No existe un derecho absoluto a la ratificación en el cargo.", "Conceder la suspensión vulnera el interés social y la renovación de los órganos judiciales.", "El supuesto difiere jurídicamente cuando solo existe omisión de iniciar el trámite."]}, {"registro_digital": "2033050", "clave_tesis": "PR.P.T.CN. J/5 K (12a.)", "tipo_criterio": "Jurisprudencia", "instancia": "Plenos Regionales de Circuito", "instancia_corta": "Pleno Regional (Otra Región)", "obligatoriedad_qroo": "Orientadora", "nivel_alerta": "Media", "epoca": "Duodécima Época", "fecha_publicacion": "2026-12-04", "rubro_oficial": "La amistad entre una persona juzgadora y una autoridad responsable no es suficiente para demostrar que existe riesgo de que pierda su imparcialidad al resolver el juicio", "url": "https://sjf2.scjn.gob.mx/detalle/tesis/2033050", "titulo_claro": "La simple amistad previa entre juzgador y autoridad no basta para declarar un impedimento por falta de imparcialidad.", "de_que_trata": "El Pleno Regional analiza si una relación laboral o académica anterior afecta la imparcialidad judicial. Se resuelve que se requieren circunstancias adicionales y objetivas para demostrar un riesgo real y apartar al juzgador del caso.", "hechos_resumen": "Se planteó un impedimento contra una persona juzgadora argumentando una relación de amistad o pasado laboral con una autoridad responsable.", "criterio_practico": "En materia procesal, evita que se utilicen recusaciones infundadas basadas en simples contactos profesionales previos del juzgador.", "materias": ["Común", "Procesal"], "puntos_clave": ["El antecedente laboral o académico no presume parcialidad por sí solo.", "Se exigen pruebas o circunstancias objetivas adicionales.", "Cada caso debe analizarse de manera particular."]}, {"registro_digital": "2033020", "clave_tesis": "I.10o.C.30 C (12a.)", "tipo_criterio": "Tesis Aislada", "instancia": "Tribunales Colegiados de Circuito", "instancia_corta": "TCC (Otro Circuito)", "obligatoriedad_qroo": "Orientadora", "nivel_alerta": "Media", "epoca": "Duodécima Época", "fecha_publicacion": "2026-12-04", "rubro_oficial": "La demanda de nulidad de juicio concluido debe admitirse cuando los hechos narrados puedan constituir colusión o fraude, sin exigir que se prueben desde el inicio", "url": "https://sjf2.scjn.gob.mx/detalle/tesis/2033020", "titulo_claro": "Basta con indicios de fraude o colusión para admitir la demanda de nulidad de juicio concluido.", "de_que_trata": "El tribunal examina los requisitos de procedencia para la nulidad de juicio concluido ante sentencias firmes obtenidas mediante fraude. Se determina que no se debe exigir prueba plena desde el inicio, sino solo indicios razonables.", "hechos_resumen": "Se promovió un juicio de nulidad contra una sentencia firme alegando colusión procesal, pero se exigía probar el fraude desde la presentación de la demanda.", "criterio_practico": "Facilita el acceso a este recurso extraordinario en litigio civil, evitando exigir cargas probatorias imposibles en la admisión.", "materias": ["Civil", "Procesal"], "puntos_clave": ["Combate la cosa juzgada aparente o fraudulenta.", "Solo se requieren hechos que hagan suponer una maniobra fraudulenta.", "La demostración formal del fondo corresponde a etapas posteriores."]}, {"registro_digital": "2033023", "clave_tesis": "I.10o.C.31 C (12a.)", "tipo_criterio": "Tesis Aislada", "instancia": "Tribunales Colegiados de Circuito", "instancia_corta": "TCC (Otro Circuito)", "obligatoriedad_qroo": "Orientadora", "nivel_alerta": "Media", "epoca": "Duodécima Época", "fecha_publicacion": "2026-12-04", "rubro_oficial": "Cualquier juicio que involucren derechos de menor, debe evitarse el adultocentrismo porque puede hacer que las decisiones judiciales ignoren sus necesidades, opiniones y derechos", "url": "https://sjf2.scjn.gob.mx/detalle/tesis/2033023", "titulo_claro": "Prohibición del adultocentrismo en juicios que involucren derechos de niñas, niños y adolescentes.", "de_que_trata": "Se analiza cómo los sesgos adultos afectan las decisiones judiciales sobre la infancia. El tribunal ordena evitar estereotipos y garantizar la participación activa de menores de edad en los procedimientos que les afectan.", "hechos_resumen": "Un tribunal resolvió sobre custodia y convivencia familiar decidiendo unilateralmente por los menores sin escuchar debidamente sus opiniones ni necesidades.", "criterio_practico": "Guía obligatoria para abogados y jueces en juicios familiares para incorporar perspectiva de infancia y escuchar genuinamente a los menores.", "materias": ["Familiar", "Derechos Humanos"], "puntos_clave": ["El adultocentrismo invisibiliza las necesidades reales de la infancia.", "Se debe garantizar la participación de niñas, niños y adolescentes.", "Protege de manera efectiva el interés superior del menor."]}, {"registro_digital": "2033036", "clave_tesis": "I.14o.C.6 C (11a.)", "tipo_criterio": "Tesis Aislada", "instancia": "Tribunales Colegiados de Circuito", "instancia_corta": "TCC (Otro Circuito)", "obligatoriedad_qroo": "Orientadora", "nivel_alerta": "Media", "epoca": "Duodécima Época", "fecha_publicacion": "2026-12-04", "rubro_oficial": "La aseguradora no puede evitar el pago del seguro cuando conocía o debía conocer la información que el asegurado omitió o declaró incorrectamente, incluso si esta influyó en el siniestro", "url": "https://sjf2.scjn.gob.mx/detalle/tesis/2033036", "titulo_claro": "La aseguradora pierde el derecho a negar el pago si conocía las omisiones del asegurado antes del siniestro", "de_que_trata": "Se analiza si una aseguradora puede liberarse de su obligación de pago argumentando que el asegurado dio información incorrecta. El tribunal determina que si la empresa conocía la falla, siguió cobrando la prima y no aclaró el contrato, actuó de mala fe y se entiende que renunció a ese derecho.", "hechos_resumen": "Una aseguradora pretendió negar el pago de un siniestro basándose en datos incorrectos proporcionados por el asegurado que ella misma conocía con anterioridad.", "criterio_practico": "En litigio mercantil o de seguros, permite exigir el cumplimiento forzoso del contrato demostrando la aceptación tácita de la empresa a pesar de los errores en la declaración.", "materias": ["Civil", "Mercantil"], "puntos_clave": ["El contrato de seguro exige buena fe mutua entre las partes.", "La aseguradora debe aclarar o modificar el contrato si detecta errores antes del siniestro.", "Continuar cobrando la prima con conocimiento de la omisión equivale a una renuncia para negar el pago."]}, {"registro_digital": "2033049", "clave_tesis": "VI.3o.A.9 K (12a.)", "tipo_criterio": "Tesis Aislada", "instancia": "Tribunales Colegiados de Circuito", "instancia_corta": "TCC (Otro Circuito)", "obligatoriedad_qroo": "Orientadora", "nivel_alerta": "Media", "epoca": "Duodécima Época", "fecha_publicacion": "2026-12-04", "rubro_oficial": "En el juicio de amparo, no procede autorizar el acceso al expediente electrónico ni las notificaciones por esa vía si el usuario proporcionado corresponde a una persona no designada en autos", "url": "https://sjf2.scjn.gob.mx/detalle/tesis/2033049", "titulo_claro": "Improcedencia de notificaciones electrónicas en el amparo cuando el usuario corresponde a una persona no autorizada en autos", "de_que_trata": "Se resuelve sobre la legalidad de usar cuentas del Portal de Servicios en Línea que no coinciden con las personas designadas formalmente en el juicio. El tribunal establece que el registro es personalísimo y usar datos de terceros vulnera la seguridad jurídica y la certeza en los plazos.", "hechos_resumen": "Se solicitó autorizar el acceso y notificaciones electrónicas mediante un usuario perteneciente a una persona que no tenía el carácter de autorizada en el expediente.", "criterio_practico": "Al tramitar un amparo, obliga a verificar estrictamente que los datos y nombres en el portal web coincidan con los autorizados oficialmente en el auto correspondiente.", "materias": ["Amparo"], "puntos_clave": ["El registro en el portal en línea es personalísimo y ligado a la FIEL y CURP.", "Debe existir perfecta coincidencia entre el autorizado en autos y la cuenta de usuario.", "Notificar a personas ajenas afecta la confidencialidad y genera incertidumbre en los plazos procesales."]}, {"registro_digital": "2033056", "clave_tesis": "XIV.C.A.2 C (12a.)", "tipo_criterio": "Tesis Aislada", "instancia": "Tribunales Colegiados de Circuito", "instancia_corta": "TCC (Otro Circuito)", "obligatoriedad_qroo": "Orientadora", "nivel_alerta": "Media", "epoca": "Duodécima Época", "fecha_publicacion": "2026-12-04", "rubro_oficial": "Los juicios donde una mujer demanda la nulidad del matrimonio celebrado siendo menor de edad, por falta de consentimiento, deben juzgarse con perspectivas de infancia y de género", "url": "https://sjf2.scjn.gob.mx/detalle/tesis/2033056", "titulo_claro": "Obligación de juzgar con perspectiva de infancia y género en juicios de nulidad de matrimonio de menores de edad", "de_que_trata": "Se aborda la demanda de nulidad de un matrimonio celebrado cuando la quejosa era menor de edad por falta de consentimiento. El criterio obliga a los jueces a analizar el contexto sociocultural, familiar y posibles violencias para determinar si existió una voluntad verdaderamente libre.", "hechos_resumen": "Una mujer demandó la nulidad de su matrimonio celebrado durante su minoría de edad alegando falta de consentimiento libre.", "criterio_practico": "En la práctica judicial y litigio familiar, obliga a ofrecer y valorar pruebas contextuales sobre situaciones de subordinación, violencia o estigmas que anularon la libertad de decisión.", "materias": ["Civil", "Familiar", "Derechos Humanos"], "puntos_clave": ["Se debe juzgar bajo los principios de perspectiva de infancia y de género.", "Es necesario examinar si presiones, desigualdades o violencia impidieron una voluntad libre.", "Se protege el libre desarrollo de la personalidad frente a matrimonios celebrados en vulnerabilidad."]}, {"registro_digital": "2033064", "clave_tesis": "I.14o.C.11 C (11a.)", "tipo_criterio": "Tesis Aislada", "instancia": "Tribunales Colegiados de Circuito", "instancia_corta": "TCC (Otro Circuito)", "obligatoriedad_qroo": "Orientadora", "nivel_alerta": "Media", "epoca": "Duodécima Época", "fecha_publicacion": "2026-12-04", "rubro_oficial": "En los contratos de seguro, el cómputo de la prescripción admite suspensión excepcional por fuerza mayor respecto de derechos que el titular no tenga posibilidad real de reclamar judicialmente", "url": "https://sjf2.scjn.gob.mx/detalle/tesis/2033064", "titulo_claro": "La prescripción en contratos de seguro se suspende de forma excepcional por fuerza mayor ante imposibilidad real de reclamar", "de_que_trata": "Se analiza si el plazo de prescripción negativa en seguros puede suspenderse. El tribunal concluye que la regla general cede ante casos de fuerza mayor absoluta y objetiva que impidan materialmente al titular acudir a los tribunales a exigir su derecho.", "hechos_resumen": "Un asegurado enfrentó un impedimento absoluto y externo que le obstaculizó reclamar judicialmente sus derechos dentro del plazo ordinario de prescripción.", "criterio_practico": "Permite a los litigantes justificar la presentación extemporánea de demandas cuando existieron causas de fuerza mayor insuperables que bloquearon el acceso a la justicia.", "materias": ["Civil", "Mercantil"], "puntos_clave": ["La prescripción no puede correr contra quien se encuentra imposibilitado para obrar.", "La fuerza mayor debe ser objetiva, externa, inevitable y ajena a la voluntad del acreedor.", "Busca proteger el acceso a la tutela judicial efectiva frente a rigideces excesivas del plazo."]}, {"registro_digital": "2033073", "clave_tesis": "I.5o.A.4 K (12a.)", "tipo_criterio": "Tesis Aislada", "instancia": "Tribunales Colegiados de Circuito", "instancia_corta": "TCC (Otro Circuito)", "obligatoriedad_qroo": "Orientadora", "nivel_alerta": "Media", "epoca": "Duodécima Época", "fecha_publicacion": "2026-12-04", "rubro_oficial": "En el juicio de amparo, el sobreseimiento no debe fragmentar la litis cuando se amplía la demanda respecto de actos estrechamente vinculados con los originalmente reclamados", "url": "https://sjf2.scjn.gob.mx/detalle/tesis/2033073", "titulo_claro": "Prohibición de fragmentar la litis en el amparo mediante el sobreseimiento cuando existe ampliación de demanda por actos vinculados", "de_que_trata": "Se determina si es correcto sobreseer por un acto originario (como una omisión) cuando la autoridad ya dio respuesta y el quejoso amplía su demanda contra esa contestación. El tribunal señala que romper la unidad del juicio afecta la defensa adecuada, especialmente en grupos vulnerables.", "hechos_resumen": "Una autoridad rindió informe justificado respondiendo a una omisión reclamada en amparo, pero el juzgador sobreseyó la omisión y rechazó la ampliación de demanda.", "criterio_practico": "En el amparo, protege la continuidad del juicio al impedir que los jueces desechen ampliaciones estrechamente relacionadas con el acto reclamado inicial.", "materias": ["Amparo"], "puntos_clave": ["No se debe fragmentar la litis si el nuevo acto deriva directamente del reclamado.", "La ampliación de demanda permite controvertir la respuesta dada en el informe justificado.", "Se tutela de manera reforzada el derecho de defensa adecuada y acceso a la justicia, sobre todo para personas con discapacidad."]}, {"registro_digital": "2033075", "clave_tesis": "XI.1o.A.T.1 K (12a.)", "tipo_criterio": "Tesis Aislada", "instancia": "Tribunales Colegiados de Circuito", "instancia_corta": "TCC (Otro Circuito)", "obligatoriedad_qroo": "Orientadora", "nivel_alerta": "Media", "epoca": "Duodécima Época", "fecha_publicacion": "2026-12-04", "rubro_oficial": "En el juicio de amparo indirecto, es procedente la suplencia de la queja deficiente a favor de un menor de edad a pesar de su fallecimiento", "url": "https://sjf2.scjn.gob.mx/detalle/tesis/2033075", "titulo_claro": "Procedencia de la suplencia de la queja a favor de un menor de edad aun después de su fallecimiento.", "de_que_trata": "Aborda si el principio del interés superior de la niñez y la suplencia de la queja operan en favor de un menor de edad fallecido. El tribunal determina que la muerte no extingue la protección de ciertos derechos de la personalidad, subsistiendo garantías para salvaguardar su dignidad, honra, memoria e imagen.", "hechos_resumen": "Se promovió un juicio de amparo indirecto relacionado con la protección de los derechos de la personalidad e imagen de un menor de edad que falleció.", "criterio_practico": "En el litigio de amparo, los abogados deben invocar los derechos post mortem y la suplencia de la queja cuando se afecte la memoria o imagen de un menor fallecido.", "materias": ["Constitucional", "Amparo"], "puntos_clave": ["La muerte del menor no extingue la protección de sus derechos de la personalidad.", "Subsisten garantías como la dignidad, honra, intimidad y memoria como prolongación de su personalidad.", "Es procedente la suplencia de la queja deficiente en favor de menores aun después de su fallecimiento."]}]</script>
+            </div>
+        </div>
+        <div class="footer-bar">
+            <div style="cursor:pointer;" onclick="toggleMusic()" id="musicBtn">▶ música</div>
+            <div>૮ ˶ ˆ ᴥ ˆ ˶ ა SJF Semanal</div>
+        </div>
+    </div>
+
+    <img src="../../corner_gif.gif" class="corner-gif" alt="cute corner anim">
+    <img src="../../rofa_cat.gif" class="corner-gif-right" alt="cute cat anim">
+    <img src="../../jellyfish.png" id="floatingJellyfish" class="floating-jellyfish" alt="medusa flotante" draggable="false">
+    <audio id="bgMusic" src="../../bg_music.mp3" loop preload="auto"></audio>
+
+    <script>
+        
+        function initSjfReportFilters(rootEl) {
+            const scope = rootEl || document;
+            const container = scope.querySelector ? (scope.querySelector('.sjf-report-root') || scope) : document;
+            const cards = Array.from(container.querySelectorAll('.sjf-card'));
+            if (!cards.length) return;
+
+            let activeTipo = 'all';
+            let activeAlcance = 'all';
+            const materiaSelect = container.querySelector('.sjf-filter-materia');
+            const searchInput = container.querySelector('.sjf-search-input');
+            const counterEl = container.querySelector('.sjf-filter-count');
+
+            if (materiaSelect && materiaSelect.options.length <= 1) {
+                const matSet = new Set();
+                cards.forEach(c => {
+                    (c.dataset.materias || '').split('|').forEach(m => {
+                        const t = m.trim();
+                        if (t) matSet.add(t);
+                    });
+                });
+                Array.from(matSet).sort((a, b) => a.localeCompare(b, 'es')).forEach(mat => {
+                    const opt = document.createElement('option');
+                    opt.value = mat.toLowerCase();
+                    opt.textContent = mat;
+                    materiaSelect.appendChild(opt);
+                });
+            }
+
+            function applyFilters() {
+                const matVal = materiaSelect ? materiaSelect.value.toLowerCase().trim() : '';
+                const q = searchInput ? searchInput.value.toLowerCase().trim() : '';
+                let visible = 0;
+
+                cards.forEach(card => {
+                    const tipo = (card.dataset.tipo || '').toLowerCase();
+                    const inst = (card.dataset.instancia || '').toLowerCase();
+                    const oblig = (card.dataset.obligatoria || '').toLowerCase();
+                    const mats = (card.dataset.materias || '').toLowerCase();
+                    const searchBlob = (card.dataset.search || '').toLowerCase();
+
+                    const okTipo = activeTipo === 'all' || tipo === activeTipo;
+                    let okAlcance = true;
+                    if (activeAlcance === 'obligatoria') {
+                        okAlcance = oblig === 'obligatoria en q.roo';
+                    } else if (activeAlcance === 'scjn') {
+                        okAlcance = inst === 'scjn';
+                    } else if (activeAlcance === 'qroo') {
+                        okAlcance = inst === 'pleno regional centro-sur' || inst === '27° circuito (q.roo)';
+                    } else if (activeAlcance === 'otros') {
+                        okAlcance = inst.includes('otro') || inst.includes('otra');
+                    }
+                    const okMat = !matVal || mats.split('|').map(x => x.trim()).includes(matVal);
+                    const okSearch = !q || searchBlob.includes(q);
+
+                    const show = okTipo && okAlcance && okMat && okSearch;
+                    card.style.display = show ? '' : 'none';
+                    if (show) visible++;
+                });
+
+                if (counterEl) {
+                    counterEl.textContent = 'Mostrando ' + visible + ' de ' + cards.length + ' criterios';
+                }
+            }
+
+            container.querySelectorAll('.sjf-filter-tipo').forEach(btn => {
+                btn.onclick = () => {
+                    container.querySelectorAll('.sjf-filter-tipo').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    activeTipo = (btn.dataset.value || 'all').toLowerCase();
+                    applyFilters();
+                };
+            });
+
+            container.querySelectorAll('.sjf-filter-alcance').forEach(btn => {
+                btn.onclick = () => {
+                    container.querySelectorAll('.sjf-filter-alcance').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    activeAlcance = (btn.dataset.value || 'all').toLowerCase();
+                    applyFilters();
+                };
+            });
+
+            if (materiaSelect) materiaSelect.onchange = applyFilters;
+            if (searchInput) searchInput.oninput = applyFilters;
+            applyFilters();
+        }
+
+                // === MEDUSA FLOTANTE INTERACTIVA (ARRASTRAR Y PICAR) ===
+        (function initFloatingJellyfish() {
+            const jelly = document.getElementById('floatingJellyfish');
+            if (!jelly) return;
+
+            let jx = Math.max(60, window.innerWidth * 0.18);
+            let jy = Math.max(100, window.innerHeight * 0.65);
+            let jvx = 0.4;
+            let jvy = -0.8;
+            let targetX = window.innerWidth * 0.75;
+            let targetY = window.innerHeight * 0.25;
+            let pulseTimer = 0;
+            let pulseDuration = 135;
+            let currentAngle = 0;
+            let targetAngle = 0;
+            let lastJellyTime = performance.now();
+            let pokeBoost = 0;
+
+            let isDragging = false;
+            let activePointerId = null;
+            let hasDragged = false;
+            let dragStartX = 0;
+            let dragStartY = 0;
+            let dragOffsetX = 0;
+            let dragOffsetY = 0;
+            let lastDragX = 0;
+            let lastDragY = 0;
+            let lastDragTime = 0;
+            let dragVx = 0;
+            let dragVy = 0;
+            let lastDragBubbleTime = 0;
+
+            jelly.addEventListener('dragstart', function(e) {
+                e.preventDefault();
+            });
+
+            function clamp(val, minVal, maxVal) {
+                return Math.max(minVal, Math.min(maxVal, val));
+            }
+
+            function getBounds() {
+                return {
+                    maxW: Math.max(100, window.innerWidth - 70),
+                    maxH: Math.max(100, window.innerHeight - 75)
+                };
+            }
+
+            function pickNewTarget() {
+                const pad = 70;
+                const w = Math.max(300, window.innerWidth);
+                const h = Math.max(300, window.innerHeight);
+                targetX = pad + Math.random() * (w - pad * 2);
+                targetY = pad + Math.random() * (h - pad * 2);
+            }
+
+            function spawnJellyBubble(x, y, burst) {
+                if (document.hidden) return;
+                const b = document.createElement('div');
+                b.className = 'cursor-bubble';
+                const sx = window.scrollX || window.pageXOffset || 0;
+                const sy = window.scrollY || window.pageYOffset || 0;
+                const spreadX = burst ? 30 : 14;
+                const spreadY = burst ? 24 : 8;
+                b.style.left = (x + sx + 28 + (Math.random() * spreadX - spreadX / 2)) + 'px';
+                b.style.top = (y + sy + 46 + (Math.random() * spreadY - spreadY / 2)) + 'px';
+                const size = Math.random() * (burst ? 8 : 6) + 4;
+                b.style.width = size + 'px';
+                b.style.height = size + 'px';
+                document.body.appendChild(b);
+                setTimeout(() => b.remove(), 800);
+            }
+
+            function pokeJellyfish(clientX, clientY) {
+                const centerX = jx + 29;
+                const centerY = jy + 30;
+                let dx = centerX - clientX;
+                let dy = centerY - clientY;
+                let mag = Math.hypot(dx, dy);
+
+                if (mag < 4) {
+                    const ang = Math.random() * Math.PI * 2;
+                    dx = Math.cos(ang);
+                    dy = Math.sin(ang);
+                } else {
+                    dx /= mag;
+                    dy /= mag;
+                }
+
+                // Ligero sesgo ascendente para simular impulso natural de nado
+                dy -= 0.45;
+
+                // Orientar hacia el interior si está cerca de los bordes de la ventana
+                const bounds = getBounds();
+                if (jx < 80) dx = Math.abs(dx) + 0.35;
+                if (jx > bounds.maxW - 80) dx = -(Math.abs(dx) + 0.35);
+                if (jy < 80) dy = Math.abs(dy) + 0.35;
+                if (jy > bounds.maxH - 80) dy = -(Math.abs(dy) + 0.45);
+
+                mag = Math.hypot(dx, dy) || 1;
+                dx /= mag;
+                dy /= mag;
+
+                const speed = 5.8 + Math.random() * 2.0;
+                jvx = dx * speed;
+                jvy = dy * speed;
+
+                pulseTimer = 0;
+                pulseDuration = 85;
+                pokeBoost = 1.0;
+                targetAngle = clamp(jvx * 6.5, -38, 38);
+
+                const pad = 70;
+                targetX = clamp(jx + dx * 260, pad, Math.max(pad, bounds.maxW));
+                targetY = clamp(jy + dy * 220, pad, Math.max(pad, bounds.maxH));
+
+                for (let i = 0; i < 7; i++) {
+                    spawnJellyBubble(jx, jy, true);
+                }
+            }
+
+            jelly.addEventListener('pointerdown', function(e) {
+                if (e.pointerType === 'mouse' && e.button !== 0) return;
+                e.preventDefault();
+                e.stopPropagation();
+
+                isDragging = true;
+                activePointerId = e.pointerId;
+                hasDragged = false;
+                dragStartX = e.clientX;
+                dragStartY = e.clientY;
+                dragOffsetX = e.clientX - jx;
+                dragOffsetY = e.clientY - jy;
+                lastDragX = e.clientX;
+                lastDragY = e.clientY;
+                lastDragTime = performance.now();
+                dragVx = 0;
+                dragVy = 0;
+                pokeBoost = 0.55;
+                jelly.classList.add('is-dragging');
+
+                if (jelly.setPointerCapture) {
+                    try {
+                        jelly.setPointerCapture(e.pointerId);
+                    } catch (err) {}
+                }
+
+                for (let i = 0; i < 2; i++) {
+                    spawnJellyBubble(jx, jy, true);
+                }
+            });
+
+            window.addEventListener('pointermove', function(e) {
+                if (!isDragging || e.pointerId !== activePointerId) return;
+
+                if (!hasDragged && Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 5) {
+                    hasDragged = true;
+                }
+
+                const bounds = getBounds();
+                jx = clamp(e.clientX - dragOffsetX, 10, bounds.maxW);
+                jy = clamp(e.clientY - dragOffsetY, 10, bounds.maxH);
+
+                const now = performance.now();
+                const dtMs = Math.max(8, now - lastDragTime);
+                const instVx = ((e.clientX - lastDragX) / dtMs) * 16.666;
+                const instVy = ((e.clientY - lastDragY) / dtMs) * 16.666;
+                dragVx = dragVx * 0.45 + instVx * 0.55;
+                dragVy = dragVy * 0.45 + instVy * 0.55;
+
+                lastDragX = e.clientX;
+                lastDragY = e.clientY;
+                lastDragTime = now;
+
+                targetAngle = clamp(dragVx * 5.5, -38, 38);
+
+                if (now - lastDragBubbleTime >= 45) {
+                    lastDragBubbleTime = now;
+                    spawnJellyBubble(jx, jy, false);
+                }
+            });
+
+            function finishDrag(e) {
+                if (!isDragging || (e.pointerId !== undefined && e.pointerId !== activePointerId)) return;
+
+                isDragging = false;
+                jelly.classList.remove('is-dragging');
+                if (jelly.releasePointerCapture && activePointerId !== null) {
+                    try {
+                        if (jelly.hasPointerCapture && jelly.hasPointerCapture(activePointerId)) {
+                            jelly.releasePointerCapture(activePointerId);
+                        }
+                    } catch (err) {}
+                }
+                activePointerId = null;
+
+                if (!hasDragged) {
+                    const cx = typeof e.clientX === 'number' ? e.clientX : (jx + 29);
+                    const cy = typeof e.clientY === 'number' ? e.clientY : (jy + 30);
+                    pokeJellyfish(cx, cy);
+                    return;
+                }
+
+                if (performance.now() - lastDragTime > 120) {
+                    dragVx *= 0.2;
+                    dragVy *= 0.2;
+                }
+
+                jvx = clamp(dragVx * 0.85, -9, 9);
+                jvy = clamp(dragVy * 0.85, -9, 9);
+                pulseTimer = 0;
+                pokeBoost = 0.45;
+                targetAngle = clamp(jvx * 6.5, -38, 38);
+                pickNewTarget();
+
+                for (let i = 0; i < 3; i++) {
+                    spawnJellyBubble(jx, jy, true);
+                }
+            }
+
+            window.addEventListener('pointerup', finishDrag);
+            window.addEventListener('pointercancel', finishDrag);
+
+            function animateJellyfish(now) {
+                let dt = (now - lastJellyTime) / 16.666;
+                lastJellyTime = now;
+                if (dt > 2.5 || dt <= 0 || isNaN(dt)) dt = 1.0;
+
+                pokeBoost *= Math.pow(0.90, dt);
+
+                if (!isDragging) {
+                    pulseTimer += dt;
+                    if (pulseTimer >= pulseDuration) {
+                        pulseTimer = 0;
+                        pulseDuration = 125 + Math.random() * 35;
+
+                        const dist = Math.hypot(targetX - jx, targetY - jy);
+                        if (dist < 140 || Math.random() < 0.25) {
+                            pickNewTarget();
+                        }
+
+                        const dx = targetX - jx;
+                        const dy = targetY - jy;
+                        const horizDir = Math.max(-1.6, Math.min(1.6, dx * 0.009)) + (Math.random() - 0.5) * 0.5;
+                        const vertThrust = dy < 0 ? -(1.9 + Math.random() * 0.55) : -(0.85 + Math.random() * 0.35);
+
+                        jvx += horizDir;
+                        jvy = vertThrust;
+                        targetAngle = clamp(jvx * 14, -25, 25);
+
+                        if (Math.random() < 0.65) {
+                            spawnJellyBubble(jx, jy, false);
+                        }
+                    }
+
+                    jvx *= Math.pow(0.985, dt);
+                    jvy *= Math.pow(0.975, dt);
+                    jvy += 0.018 * dt;
+                    if (jvy > 0.75) {
+                        jvy = 0.75 + (jvy - 0.75) * Math.pow(0.92, dt);
+                    }
+
+                    const waveX = Math.sin(now * 0.0022) * 0.25;
+                    jx += (jvx + waveX) * dt;
+                    jy += jvy * dt;
+
+                    const bounds = getBounds();
+                    if (jx < 15) { jx = 15; jvx = Math.abs(jvx) * 0.8 + 0.4; targetX = window.innerWidth * 0.7; }
+                    if (jx > bounds.maxW) { jx = bounds.maxW; jvx = -Math.abs(jvx) * 0.8 - 0.4; targetX = window.innerWidth * 0.3; }
+                    if (jy < 15) { jy = 15; jvy = 0.4; targetY = window.innerHeight * 0.75; }
+                    if (jy > bounds.maxH) { jy = bounds.maxH; jvy = -1.6; targetY = window.innerHeight * 0.25; }
+                }
+
+                const phase = pulseTimer / pulseDuration;
+                let scaleX = 1.0;
+                let scaleY = 1.0;
+                if (phase < 0.28) {
+                    const s = Math.sin((phase / 0.28) * Math.PI);
+                    scaleX = 1.0 - 0.16 * s;
+                    scaleY = 1.0 + 0.18 * s;
+                } else if (phase < 0.68) {
+                    const s2 = Math.sin(((phase - 0.28) / 0.40) * Math.PI);
+                    scaleX = 1.0 + 0.09 * s2;
+                    scaleY = 1.0 - 0.08 * s2;
+                } else {
+                    const s3 = Math.sin(((phase - 0.68) / 0.32) * Math.PI);
+                    scaleX = 1.0 - 0.02 * s3;
+                    scaleY = 1.0 + 0.02 * s3;
+                }
+
+                if (!isDragging && pokeBoost > 0.01) {
+                    scaleX -= 0.14 * pokeBoost;
+                    scaleY += 0.16 * pokeBoost;
+                }
+
+                const wobble = isDragging ? 0 : Math.sin(now * 0.003) * 4;
+                const angleSpeed = isDragging ? 0.22 : 0.08;
+                currentAngle += ((targetAngle + wobble) - currentAngle) * Math.min(1, angleSpeed * dt);
+
+                jelly.style.transform = "translate3d(" + jx.toFixed(1) + "px, " + jy.toFixed(1) + "px, 0) rotate(" + currentAngle.toFixed(1) + "deg) scale(" + scaleX.toFixed(3) + ", " + scaleY.toFixed(3) + ")";
+
+                requestAnimationFrame(animateJellyfish);
+            }
+
+            requestAnimationFrame(animateJellyfish);
+        })();
+        document.addEventListener('DOMContentLoaded', () => initSjfReportFilters(document));
+        const audio = document.getElementById('bgMusic');
+        const btn = document.getElementById('musicBtn');
+        function toggleMusic() {
+            if (!audio) return;
+            if (audio.paused) { audio.play().then(() => { if (btn) btn.textContent = '⏸ música'; }).catch(() => {}); }
+            else { audio.pause(); if (btn) btn.textContent = '▶ música'; }
+        }
+    </script>
+</body>
+</html>

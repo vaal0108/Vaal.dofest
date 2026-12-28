@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SJF Jurisprudencias y Tesis — 2026-12-11</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: url('../../cursor/roundynormal.cur'), auto !important; }
+        a, button, summary, select, .acc-title, .back-link, .btn-win, .xp-button { cursor: url('../../cursor/roundyhand.cur'), pointer !important; }
+        input { cursor: text !important; }
+        body {
+            font-family: 'Tahoma', 'Verdana', sans-serif;
+            min-height: 100vh;
+            background: url('https://i.imgur.com/U7RICZA.gif') no-repeat center center fixed;
+            background-size: cover;
+            color: #000;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+        .window-frame {
+            width: 880px;
+            max-width: 100%;
+            background: #ece9d8;
+            border: 2px solid #ff69b4;
+            border-radius: 8px 8px 0 0;
+            box-shadow: 2px 2px 12px rgba(219, 39, 119, 0.4);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .title-bar {
+            background: linear-gradient(180deg, #f472b6 0%, #ffb2e2 10%, #ff8fd4 45%, #f472b6 88%, #ec4899 100%);
+            padding: 4px 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #b3006b;
+        }
+        .title-bar-text { color: #fff; font-family: 'VT323', monospace; font-size: 24px; text-shadow: 1px 1px #b3006b; }
+        .btn-win {
+            width: 24px; height: 24px; border: 1px solid #fff; border-radius: 4px; color: #fff; font-weight: bold;
+            background: linear-gradient(180deg, #e3685e, #c33a30); display: flex; align-items: center; justify-content: center;
+        }
+        .content-area { background: #fff; padding: 20px; flex: 1; position: relative; }
+        .back-link { display: inline-block; margin-bottom: 16px; color: #db2777; text-decoration: underline; font-family: 'VT323', monospace; font-size: 22px; }
+        .page-header {
+            background: linear-gradient(180deg, #fff5fa 0%, #f0f8ff 100%);
+            border: 3px solid #7baaff;
+            border-radius: 15px;
+            padding: 18px 20px;
+            margin-bottom: 18px;
+            text-align: center;
+            box-shadow: 2px 2px 0px #5a8bdc;
+        }
+        .page-header h1 { font-family: 'VT323', monospace; font-size: 36px; color: #b3006b; }
+        .page-header .date { font-size: 14px; color: #0055ea; font-weight: bold; margin-top: 4px; }
+        .stats-row { display: flex; justify-content: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+        .stat { padding: 4px 12px; border: 2px dotted #7baaff; border-radius: 10px; font-size: 12px; font-weight: bold; background: #fff; }
+        .stat.juris { color: #db2777; border-color: #ffb2e2; background: #fff5fa; }
+        .stat.aislada { color: #0055ea; border-color: #7baaff; background: #f0f8ff; }
+        .stat.oblig { color: #0f766e; background: #f0fdfa; border-color: #5eead4; }
+        .sjf-filters-bar {
+            background: #fff5fa;
+            border: 2px solid #7baaff;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: 2px 2px 0px #b8d4ff;
+        }
+        .sjf-filter-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .sjf-filter-btn {
+            background: #fff;
+            border: 1px solid #7baaff;
+            color: #003399;
+            border-radius: 12px;
+            padding: 3px 10px;
+            font-family: 'Tahoma', sans-serif;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .sjf-filter-btn.active { background: #ff69b4; color: #fff; border-color: #db2777; }
+        .sjf-filter-materia, .sjf-search-input {
+            border: 2px solid #7baaff;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-family: 'VT323', monospace;
+            font-size: 17px;
+            background: #fff;
+            outline: none;
+        }
+        .sjf-search-input { flex: 1; min-width: 180px; }
+        .sjf-filter-count { font-size: 11px; color: #b3006b; font-weight: bold; margin-left: auto; }
+        .accordion {
+            margin-bottom: 14px;
+            border: 2px solid #ffb2e2;
+            border-radius: 8px;
+            box-shadow: 2px 2px 0px #ff88d0;
+            overflow: hidden;
+        }
+        .accordion summary { padding: 10px; list-style: none; outline: none; font-size: 14px; }
+        .accordion summary::-webkit-details-marker { display: none; }
+        .acc-header { display: flex; align-items: flex-start; gap: 10px; }
+        .acc-title-area { flex: 1; }
+        .pixel-circle {
+            width: 12px; height: 12px; margin-top: 4px;
+            box-shadow: 2px 0 0 inset, -2px 0 0 inset, 0 -2px 0 inset, 0 2px 0 inset;
+            border: 2px solid #000; display: inline-block; flex-shrink: 0;
+        }
+        .pixel-circle.pink, .pixel-circle.purple { background: #ff69b4; }
+        .pixel-circle.cyan { background: #0055ea; }
+        .acc-badge { color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: bold; display: inline-block; margin: 0 4px 4px 0; }
+        .sjf-badge-juris { background: #db2777; }
+        .sjf-badge-aislada { background: #0055ea; }
+        .sjf-badge-obligatoria { background: #0f766e; }
+        .sjf-badge-orientadora { background: #64748b; }
+        .sjf-badge-inst { background: #ec4899; }
+        .sjf-badge-clave { background: #52525b; }
+        .sjf-badge-reg { background: #5a8bdc; }
+        .acc-title { font-size: 13px; }
+        .acc-body { padding: 14px; margin: 0 10px 10px 30px; background: #fff; border: 1px solid #ffb2e2; font-size: 12px; }
+        .acc-meta { background: #fff5fa; padding: 8px; border: 1px dotted #7baaff; margin-bottom: 10px; color: #880e4f; }
+        .acc-summary { margin-bottom: 8px; font-weight: bold; color: #333; }
+        .sjf-detail-line { margin-bottom: 7px; color: #334155; }
+        .acc-body ul { padding-left: 20px; color: #374151; margin: 8px 0; }
+        .acc-body li { margin-bottom: 3px; }
+        .sjf-rubro-box {
+            margin-top: 8px;
+            padding: 8px;
+            background: #f8fafc;
+            border-left: 3px solid #7baaff;
+            font-size: 14px;
+            color: #475569;
+        }
+        .xp-button {
+            background: linear-gradient(180deg, #f4f5f5 0%, #dfdfdf 100%);
+            border: 1px solid #707070;
+            border-radius: 3px;
+            padding: 4px 15px;
+            font-family: 'VT323', monospace;
+            font-size: 16px;
+            color: #000;
+            box-shadow: inset 1px 1px 1px #fff;
+        }
+        .empty-sjf { text-align: center; padding: 28px; color: #b3006b; font-weight: bold; background: #fff5fa; border: 2px dashed #7baaff; border-radius: 10px; }
+        .footer-bar {
+            background: linear-gradient(180deg, #ff99d6 0%, #ff77c7 100%);
+            padding: 8px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 2px solid #fff;
+            color: #fff;
+            font-family: 'VT323', monospace;
+            font-size: 20px;
+        }
+        .corner-gif { position: fixed; bottom: 5px; left: 5px; z-index: 1000; max-width: 140px; }
+        .corner-gif-right { position: fixed; bottom: 5px; right: 5px; z-index: 1000; max-width: 140px; }
+        .floating-jellyfish { position: fixed; top: 0; left: 0; width: 58px; image-rendering: pixelated; z-index: 9998; filter: drop-shadow(0 0 8px rgba(244, 114, 182, 0.65)); will-change: transform; }
+        @media (max-width: 768px) {
+            .window-frame { width: 100% !important; }
+            .content-area { padding: 12px !important; }
+            .acc-body { margin: 0 0 10px 8px !important; padding: 10px !important; }
+            .corner-gif, .corner-gif-right { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="window-frame">
+        <div class="title-bar">
+            <div class="title-bar-text">⚖️ SJF Jurisprudencias y Tesis — 2026-12-11</div>
+            <button class="btn-win" onclick="window.location.href='../../index.html#sjf'">X</button>
+        </div>
+        <div class="content-area">
+            <div class="sjf-report-root">
+                <a href="../../index.html#sjf" class="back-link">← Regresar a Jurisprudencias y Tesis</a>
+                <div class="page-header">
+                    <h1>Jurisprudencias y Tesis (SJF)</h1>
+                    <div class="date">Viernes 11 de diciembre de 2026</div>
+                    <div style="font-family: 'VT323', monospace; font-size: 16px; color: #0055ea; margin-top: 4px;">
+                        * Incluye SCJN, Pleno Regional Región Centro-Sur, 27° Circuito (Q.Roo) y criterios nacionales relevantes.
+                    </div>
+                    <div class="stats-row">
+                        <div class="stat juris">⚖️ 6 Jurisprudencias</div>
+                        <div class="stat aislada">📄 4 Tesis Aisladas</div>
+                        <div class="stat oblig">★ 6 Obligatorias en Q.Roo</div>
+                        <div class="stat">Total: 10</div>
+                    </div>
+                </div>
+
+                <div class="sjf-filters-bar">
+                    <div class="sjf-filter-row">
+                        <strong style="font-size:11px; color:#b3006b;">Tipo:</strong>
+                        <button type="button" class="sjf-filter-btn sjf-filter-tipo active" data-value="all">Todas</button>
+                        <button type="button" class="sjf-filter-btn sjf-filter-tipo" data-value="jurisprudencia">Jurisprudencias</button>
+                        <button type="button" class="sjf-filter-btn sjf-filter-tipo" data-value="tesis aislada">Tesis Aisladas</button>
+                        <span class="sjf-filter-count">Mostrando 10 de 10 criterios</span>
+                    </div>
+                    <div class="sjf-filter-row">
+                        <strong style="font-size:11px; color:#b3006b;">Alcance:</strong>
+                        <button type="button" class="sjf-filter-btn sjf-filter-alcance active" data-value="all">Todas</button>
+                        <button type="button" class="sjf-filter-btn sjf-filter-alcance" data-value="obligatoria">Obligatorias Q.Roo</button>
+                        <button type="button" class="sjf-filter-btn sjf-filter-alcance" data-value="scjn">SCJN</button>
+                        <button type="button" class="sjf-filter-btn sjf-filter-alcance" data-value="qroo">Centro-Sur / 27° Cto.</button>
+                        <button type="button" class="sjf-filter-btn sjf-filter-alcance" data-value="otros">Otros TCC</button>
+                    </div>
+                    <div class="sjf-filter-row">
+                        <select class="sjf-filter-materia">
+                            <option value="">Todas las materias</option>
+                        </select>
+                        <input type="text" class="sjf-search-input" placeholder="Buscar por palabra clave, rubro o Registro Digital...">
+                    </div>
+                </div>
+
+                <div class="sjf-cards-list">
+                    
+            <details class="accordion sjf-card" style="background: #fff0f7;"
+                data-tipo="jurisprudencia"
+                data-instancia="scjn"
+                data-obligatoria="obligatoria en q.roo"
+                data-materias="Constitucional|Amparo|Salud"
+                data-search="2033085 p./j. 259/2026 (12a.) flexibilización del principio de relatividad en amparos sobre acceso al aborto voluntario el principio de relatividad de las sentencias de amparo no impide ordenar medidas que beneficien a otras personas cuando se busca garantizar el acceso al aborto voluntario determina si las sentencias de amparo pueden generar efectos generales para garantizar el aborto. la scjn concluye que el principio de relatividad puede flexibilizarse para remover barreras institucionales y proteger el derecho a la salud. scjn constitucional amparo salud">
+              <summary>
+                <div class="acc-header">
+                    <div class="pixel-circle pink"></div>
+                    <div class="acc-title-area">
+                        <span class="acc-badge sjf-badge-juris">JURISPRUDENCIA</span>
+                        <span class="acc-badge sjf-badge-obligatoria">★ Obligatoria en Q.Roo</span>
+                        <span class="acc-badge sjf-badge-inst">SCJN</span>
+                        <span class="acc-badge sjf-badge-clave">P./J. 259/2026 (12a.)</span>
+                        <span class="acc-badge sjf-badge-reg">Reg. 2033085</span>
+                        <strong class="acc-title" style="color: #db2777; display: block; margin-top: 4px;">Flexibilización del principio de relatividad en amparos sobre acceso al aborto voluntario</strong>
+                    </div>
+                </div>
+              </summary>
+              <div class="acc-body" style="border-left: 2px dashed #db2777; font-family: 'VT323', monospace; font-size: 18px;">
+                <div class="acc-meta">
+                    <span><strong>Instancia:</strong> Suprema Corte de Justicia de la Nación</span><br>
+                    <span><strong>Materias:</strong> Constitucional, Amparo, Salud</span> &nbsp;|&nbsp; <span><strong>Época:</strong> Duodécima Época</span>
+                </div>
+                <p class="acc-summary"><strong>¿De qué trata?</strong> Determina si las sentencias de amparo pueden generar efectos generales para garantizar el aborto. La SCJN concluye que el principio de relatividad puede flexibilizarse para remover barreras institucionales y proteger el derecho a la salud.</p>
+                <p class="sjf-detail-line"><strong>Caso / Hechos:</strong> Juicio de amparo promovido contra omisiones de autoridades de salud que obstaculizan el acceso efectivo al aborto voluntario.</p>
+                <p class="sjf-detail-line"><strong>Aplicación práctica:</strong> Clave en litigio estratégico y derechos humanos, permitiendo obtener sentencias que beneficien colectivamente a personas con capacidad de gestar.</p>
+                <ul><li>Excepción al principio de relatividad de las sentencias.</li><li>Combate barreras institucionales y discriminación estructural.</li><li>Protege el derecho a la salud reproductiva de manera efectiva.</li></ul>
+                <div class="sjf-rubro-box"><strong>Rubro oficial:</strong> El principio de relatividad de las sentencias de amparo no impide ordenar medidas que beneficien a otras personas cuando se busca garantizar el acceso al aborto voluntario</div>
+                <a href="https://sjf2.scjn.gob.mx/detalle/tesis/2033085" target="_blank" rel="noopener noreferrer" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Ver ficha oficial en el SJF →</a>
+              </div>
+            </details>
+            
+
+            <details class="accordion sjf-card" style="background: #fff0f7;"
+                data-tipo="jurisprudencia"
+                data-instancia="scjn"
+                data-obligatoria="obligatoria en q.roo"
+                data-materias="Administrativo|Constitucional|Penal"
+                data-search="2033090 p./j. 264/2026 (12a.) el bloqueo de cuentas de la uif es una medida preventiva y no una sanción penal la inclusión en la lista de personas bloqueadas por la uif es una medida preventiva para proteger el sistema financiero, no una sanción penal ni una declaración de culpabilidad analiza la naturaleza jurídica del bloqueo de cuentas por la uif frente al derecho penal. se establece que es una medida cautelar administrativa para proteger el sistema financiero, por lo que no rige directamente la presunción de inocencia. scjn administrativo constitucional penal">
+              <summary>
+                <div class="acc-header">
+                    <div class="pixel-circle pink"></div>
+                    <div class="acc-title-area">
+                        <span class="acc-badge sjf-badge-juris">JURISPRUDENCIA</span>
+                        <span class="acc-badge sjf-badge-obligatoria">★ Obligatoria en Q.Roo</span>
+                        <span class="acc-badge sjf-badge-inst">SCJN</span>
+                        <span class="acc-badge sjf-badge-clave">P./J. 264/2026 (12a.)</span>
+                        <span class="acc-badge sjf-badge-reg">Reg. 2033090</span>
+                        <strong class="acc-title" style="color: #db2777; display: block; margin-top: 4px;">El bloqueo de cuentas de la UIF es una medida preventiva y no una sanción penal</strong>
+                    </div>
+                </div>
+              </summary>
+              <div class="acc-body" style="border-left: 2px dashed #db2777; font-family: 'VT323', monospace; font-size: 18px;">
+                <div class="acc-meta">
+                    <span><strong>Instancia:</strong> Suprema Corte de Justicia de la Nación</span><br>
+                    <span><strong>Materias:</strong> Administrativo, Constitucional, Penal</span> &nbsp;|&nbsp; <span><strong>Época:</strong> Duodécima Época</span>
+                </div>
+                <p class="acc-summary"><strong>¿De qué trata?</strong> Analiza la naturaleza jurídica del bloqueo de cuentas por la UIF frente al derecho penal. Se establece que es una medida cautelar administrativa para proteger el sistema financiero, por lo que no rige directamente la presunción de inocencia.</p>
+                <p class="sjf-detail-line"><strong>Caso / Hechos:</strong> Planteamiento donde un afectado argumenta que el bloqueo de cuentas de la UIF viola la presunción de inocencia al constituir una pena anticipada.</p>
+                <p class="sjf-detail-line"><strong>Aplicación práctica:</strong> Esencial para el derecho administrativo sancionador y amparo, delimitando los remedios legales adecuados para combatir estas medidas financieras.</p>
+                <ul><li>No constituye una pena ni una declaración de culpabilidad.</li><li>Requiere indicios suficientes de actividades ilícitas.</li><li>Es susceptible de defensa a través de los medios legales conducentes.</li></ul>
+                <div class="sjf-rubro-box"><strong>Rubro oficial:</strong> La inclusión en la lista de personas bloqueadas por la UIF es una medida preventiva para proteger el sistema financiero, no una sanción penal ni una declaración de culpabilidad</div>
+                <a href="https://sjf2.scjn.gob.mx/detalle/tesis/2033090" target="_blank" rel="noopener noreferrer" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Ver ficha oficial en el SJF →</a>
+              </div>
+            </details>
+            
+
+            <details class="accordion sjf-card" style="background: #fff0f7;"
+                data-tipo="jurisprudencia"
+                data-instancia="scjn"
+                data-obligatoria="obligatoria en q.roo"
+                data-materias="Administrativo|Bancario|Constitucional"
+                data-search="2033092 p./j. 263/2026 (12a.) la uif puede bloquear cuentas por compromisos internacionales sin necesidad de petición extranjera la uif puede bloquear cuentas bancarias para cumplir compromisos internacionales, sin necesidad de una solicitud extranjera analiza si la unidad de inteligencia financiera requiere una solicitud del extranjero para ordenar el bloqueo de cuentas. la suprema corte determina que la uif puede hacerlo de oficio para cumplir compromisos internacionales y proteger el sistema financiero. scjn administrativo bancario constitucional">
+              <summary>
+                <div class="acc-header">
+                    <div class="pixel-circle pink"></div>
+                    <div class="acc-title-area">
+                        <span class="acc-badge sjf-badge-juris">JURISPRUDENCIA</span>
+                        <span class="acc-badge sjf-badge-obligatoria">★ Obligatoria en Q.Roo</span>
+                        <span class="acc-badge sjf-badge-inst">SCJN</span>
+                        <span class="acc-badge sjf-badge-clave">P./J. 263/2026 (12a.)</span>
+                        <span class="acc-badge sjf-badge-reg">Reg. 2033092</span>
+                        <strong class="acc-title" style="color: #db2777; display: block; margin-top: 4px;">La UIF puede bloquear cuentas por compromisos internacionales sin necesidad de petición extranjera</strong>
+                    </div>
+                </div>
+              </summary>
+              <div class="acc-body" style="border-left: 2px dashed #db2777; font-family: 'VT323', monospace; font-size: 18px;">
+                <div class="acc-meta">
+                    <span><strong>Instancia:</strong> Suprema Corte de Justicia de la Nación</span><br>
+                    <span><strong>Materias:</strong> Administrativo, Bancario, Constitucional</span> &nbsp;|&nbsp; <span><strong>Época:</strong> Duodécima Época</span>
+                </div>
+                <p class="acc-summary"><strong>¿De qué trata?</strong> Analiza si la Unidad de Inteligencia Financiera requiere una solicitud del extranjero para ordenar el bloqueo de cuentas. La Suprema Corte determina que la UIF puede hacerlo de oficio para cumplir compromisos internacionales y proteger el sistema financiero.</p>
+                <p class="sjf-detail-line"><strong>Caso / Hechos:</strong> Supuesto en el que la UIF ordena el bloqueo de cuentas bancarias por posibles actividades ilícitas sin que exista una petición de autoridad extranjera.</p>
+                <p class="sjf-detail-line"><strong>Aplicación práctica:</strong> Útil para litigar amparos contra bloqueos de cuentas, aclarando que la ausencia de solicitud internacional no los vuelve ilegales si se fundamentan en prevención financiera.</p>
+                <ul><li>La UIF tiene facultades para prevenir operaciones con recursos de procedencia ilícita.</li><li>No es indispensable una solicitud formal del extranjero.</li><li>Busca proteger la integridad del sistema financiero mexicano.</li></ul>
+                <div class="sjf-rubro-box"><strong>Rubro oficial:</strong> La UIF puede bloquear cuentas bancarias para cumplir compromisos internacionales, sin necesidad de una solicitud extranjera</div>
+                <a href="https://sjf2.scjn.gob.mx/detalle/tesis/2033092" target="_blank" rel="noopener noreferrer" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Ver ficha oficial en el SJF →</a>
+              </div>
+            </details>
+            
+
+            <details class="accordion sjf-card" style="background: #fff0f7;"
+                data-tipo="jurisprudencia"
+                data-instancia="scjn"
+                data-obligatoria="obligatoria en q.roo"
+                data-materias="Administrativa|Constitucional"
+                data-search="2033100 p./j. 271/2026 (12a.) la clausura temporal de establecimientos dura solo el tiempo necesario para corregir irregularidades. la clausura temporal de establecimientos tiene límites legales que garantizan la seguridad jurídica el problema jurídico radica en si la falta de un plazo expreso en la ley vuelve arbitraria la clausura temporal. la scjn determina que su duración está implícitamente limitada al tiempo estrictamente necesario para eliminar el riesgo, garantizando la seguridad jurídica. scjn administrativa constitucional">
+              <summary>
+                <div class="acc-header">
+                    <div class="pixel-circle pink"></div>
+                    <div class="acc-title-area">
+                        <span class="acc-badge sjf-badge-juris">JURISPRUDENCIA</span>
+                        <span class="acc-badge sjf-badge-obligatoria">★ Obligatoria en Q.Roo</span>
+                        <span class="acc-badge sjf-badge-inst">SCJN</span>
+                        <span class="acc-badge sjf-badge-clave">P./J. 271/2026 (12a.)</span>
+                        <span class="acc-badge sjf-badge-reg">Reg. 2033100</span>
+                        <strong class="acc-title" style="color: #db2777; display: block; margin-top: 4px;">La clausura temporal de establecimientos dura solo el tiempo necesario para corregir irregularidades.</strong>
+                    </div>
+                </div>
+              </summary>
+              <div class="acc-body" style="border-left: 2px dashed #db2777; font-family: 'VT323', monospace; font-size: 18px;">
+                <div class="acc-meta">
+                    <span><strong>Instancia:</strong> Suprema Corte de Justicia de la Nación</span><br>
+                    <span><strong>Materias:</strong> Administrativa, Constitucional</span> &nbsp;|&nbsp; <span><strong>Época:</strong> Duodécima Época</span>
+                </div>
+                <p class="acc-summary"><strong>¿De qué trata?</strong> El problema jurídico radica en si la falta de un plazo expreso en la ley vuelve arbitraria la clausura temporal. La SCJN determina que su duración está implícitamente limitada al tiempo estrictamente necesario para eliminar el riesgo, garantizando la seguridad jurídica.</p>
+                <p class="sjf-detail-line"><strong>Caso / Hechos:</strong> Una autoridad ordenó la clausura temporal de un establecimiento mercantil sin fijar un plazo específico en la norma.</p>
+                <p class="sjf-detail-line"><strong>Aplicación práctica:</strong> En el amparo, permite impugnar clausuras que se pretendan prolongar injustificadamente más allá de la subsanación de las irregularidades.</p>
+                <ul><li>La clausura temporal no es una pena perpetua ni indefinida.</li><li>Su vigencia depende de que subsistan las condiciones de riesgo detectadas.</li><li>Se puede levantar la medida en cuanto se cumplan las exigencias de seguridad.</li></ul>
+                <div class="sjf-rubro-box"><strong>Rubro oficial:</strong> La clausura temporal de establecimientos tiene límites legales que garantizan la seguridad jurídica</div>
+                <a href="https://sjf2.scjn.gob.mx/detalle/tesis/2033100" target="_blank" rel="noopener noreferrer" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Ver ficha oficial en el SJF →</a>
+              </div>
+            </details>
+            
+
+            <details class="accordion sjf-card" style="background: #fff0f7;"
+                data-tipo="jurisprudencia"
+                data-instancia="scjn"
+                data-obligatoria="obligatoria en q.roo"
+                data-materias="Mercantil|Constitucional"
+                data-search="2033120 p./j. 277/2026 (12a.) exigir ratificación de firmas ante fedatario en juicios de 250,000 udis o más no viola el acceso a la justicia la ratificación de firmas ante fedatario para iniciar el procedimiento especial en demandas de 250,000 udis o más no vulnera el acceso a la justicia examina la constitucionalidad de condicionar el procedimiento especial mercantil a la ratificación ante notario o fedatario. se resuelve que es una medida proporcional para dar certeza sin cerrar la puerta a la justicia, ya que queda a salvo la vía ordinaria. scjn mercantil constitucional">
+              <summary>
+                <div class="acc-header">
+                    <div class="pixel-circle pink"></div>
+                    <div class="acc-title-area">
+                        <span class="acc-badge sjf-badge-juris">JURISPRUDENCIA</span>
+                        <span class="acc-badge sjf-badge-obligatoria">★ Obligatoria en Q.Roo</span>
+                        <span class="acc-badge sjf-badge-inst">SCJN</span>
+                        <span class="acc-badge sjf-badge-clave">P./J. 277/2026 (12a.)</span>
+                        <span class="acc-badge sjf-badge-reg">Reg. 2033120</span>
+                        <strong class="acc-title" style="color: #db2777; display: block; margin-top: 4px;">Exigir ratificación de firmas ante fedatario en juicios de 250,000 UDIS o más no viola el acceso a la justicia</strong>
+                    </div>
+                </div>
+              </summary>
+              <div class="acc-body" style="border-left: 2px dashed #db2777; font-family: 'VT323', monospace; font-size: 18px;">
+                <div class="acc-meta">
+                    <span><strong>Instancia:</strong> Suprema Corte de Justicia de la Nación</span><br>
+                    <span><strong>Materias:</strong> Mercantil, Constitucional</span> &nbsp;|&nbsp; <span><strong>Época:</strong> Duodécima Época</span>
+                </div>
+                <p class="acc-summary"><strong>¿De qué trata?</strong> Examina la constitucionalidad de condicionar el procedimiento especial mercantil a la ratificación ante notario o fedatario. Se resuelve que es una medida proporcional para dar certeza sin cerrar la puerta a la justicia, ya que queda a salvo la vía ordinaria.</p>
+                <p class="sjf-detail-line"><strong>Caso / Hechos:</strong> Caso donde se cuestiona el requisito formal de ratificar firmas ante fedatario para acceder al procedimiento especial en créditos de cuantía elevada.</p>
+                <p class="sjf-detail-line"><strong>Aplicación práctica:</strong> Orienta a los abogados postulantes sobre los requisitos de procedibilidad en juicios mercantiles de cuantía alta, evitando desechar la vía ordinaria.</p>
+                <ul><li>Aplica para créditos de 250,000 UDIS o más.</li><li>Brinda certeza sobre la voluntad de las partes al iniciar el juicio.</li><li>No conculca el derecho de acceso a la justicia porque la vía ordinaria sigue disponible.</li></ul>
+                <div class="sjf-rubro-box"><strong>Rubro oficial:</strong> La ratificación de firmas ante fedatario para iniciar el procedimiento especial en demandas de 250,000 UDIS o más no vulnera el acceso a la justicia</div>
+                <a href="https://sjf2.scjn.gob.mx/detalle/tesis/2033120" target="_blank" rel="noopener noreferrer" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Ver ficha oficial en el SJF →</a>
+              </div>
+            </details>
+            
+
+            <details class="accordion sjf-card" style="background: #fff0f7;"
+                data-tipo="jurisprudencia"
+                data-instancia="scjn"
+                data-obligatoria="obligatoria en q.roo"
+                data-materias="Laboral|Civil"
+                data-search="2033128 p./j. 273/2026 (12a.) individualización de la reparación del daño laboral conforme al código civil y ley federal del trabajo la ley federal del trabajo permite individualizar la reparación del daño según la afectación sufrida por cada víctima aborda cómo calcular la indemnización por daños laborales utilizando los parámetros de la lft. la corte establece que el juzgador debe graduar el monto según la afectación particular para lograr una reparación integral. scjn laboral civil">
+              <summary>
+                <div class="acc-header">
+                    <div class="pixel-circle pink"></div>
+                    <div class="acc-title-area">
+                        <span class="acc-badge sjf-badge-juris">JURISPRUDENCIA</span>
+                        <span class="acc-badge sjf-badge-obligatoria">★ Obligatoria en Q.Roo</span>
+                        <span class="acc-badge sjf-badge-inst">SCJN</span>
+                        <span class="acc-badge sjf-badge-clave">P./J. 273/2026 (12a.)</span>
+                        <span class="acc-badge sjf-badge-reg">Reg. 2033128</span>
+                        <strong class="acc-title" style="color: #db2777; display: block; margin-top: 4px;">Individualización de la reparación del daño laboral conforme al Código Civil y Ley Federal del Trabajo</strong>
+                    </div>
+                </div>
+              </summary>
+              <div class="acc-body" style="border-left: 2px dashed #db2777; font-family: 'VT323', monospace; font-size: 18px;">
+                <div class="acc-meta">
+                    <span><strong>Instancia:</strong> Suprema Corte de Justicia de la Nación</span><br>
+                    <span><strong>Materias:</strong> Laboral, Civil</span> &nbsp;|&nbsp; <span><strong>Época:</strong> Duodécima Época</span>
+                </div>
+                <p class="acc-summary"><strong>¿De qué trata?</strong> Aborda cómo calcular la indemnización por daños laborales utilizando los parámetros de la LFT. La Corte establece que el juzgador debe graduar el monto según la afectación particular para lograr una reparación integral.</p>
+                <p class="sjf-detail-line"><strong>Caso / Hechos:</strong> Controversia sobre la cuantificación de la indemnización por daños en la que se aplican supletoriamente reglas laborales y civiles.</p>
+                <p class="sjf-detail-line"><strong>Aplicación práctica:</strong> Fundamental para abogados laboralistas y civiles al momento de argumentar y probar el monto exacto de las indemnizaciones por incapacidad o muerte.</p>
+                <ul><li>Permite adaptar la indemnización al tipo y gravedad del daño.</li><li>Considera supuestos como incapacidad parcial, total o muerte.</li><li>Garantiza el derecho humano a una reparación integral.</li></ul>
+                <div class="sjf-rubro-box"><strong>Rubro oficial:</strong> La Ley Federal del Trabajo permite individualizar la reparación del daño según la afectación sufrida por cada víctima</div>
+                <a href="https://sjf2.scjn.gob.mx/detalle/tesis/2033128" target="_blank" rel="noopener noreferrer" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Ver ficha oficial en el SJF →</a>
+              </div>
+            </details>
+            
+
+            <details class="accordion sjf-card" style="background: #f0f8ff;"
+                data-tipo="tesis aislada"
+                data-instancia="tcc (otro circuito)"
+                data-obligatoria="orientadora"
+                data-materias="Civil|Familiar"
+                data-search="2033099 vii.2o.c.6 c (12a.) existe cosa juzgada refleja si se demanda de forma autónoma una pensión compensatoria ya otorgada en el divorcio. cuando una pensión compensatoria ya fue otorgada en un primer juicio de divorcio incausado, se actualiza la cosa juzgada refleja si vuelve a reclamarse de manera autónoma en un juicio posterior examina si es posible promover un nuevo juicio autónomo para reclamar una pensión compensatoria que ya fue analizada y concedida en el divorcio incausado previo. se determina que opera la cosa juzgada refleja para impedir la duplicidad de litigios sobre el mismo derecho. tcc (otro circuito) civil familiar">
+              <summary>
+                <div class="acc-header">
+                    <div class="pixel-circle cyan"></div>
+                    <div class="acc-title-area">
+                        <span class="acc-badge sjf-badge-aislada">TESIS AISLADA</span>
+                        <span class="acc-badge sjf-badge-orientadora">Orientadora</span>
+                        <span class="acc-badge sjf-badge-inst">TCC (Otro Circuito)</span>
+                        <span class="acc-badge sjf-badge-clave">VII.2o.C.6 C (12a.)</span>
+                        <span class="acc-badge sjf-badge-reg">Reg. 2033099</span>
+                        <strong class="acc-title" style="color: #0055ea; display: block; margin-top: 4px;">Existe cosa juzgada refleja si se demanda de forma autónoma una pensión compensatoria ya otorgada en el divorcio.</strong>
+                    </div>
+                </div>
+              </summary>
+              <div class="acc-body" style="border-left: 2px dashed #0055ea; font-family: 'VT323', monospace; font-size: 18px;">
+                <div class="acc-meta">
+                    <span><strong>Instancia:</strong> Tribunales Colegiados de Circuito</span><br>
+                    <span><strong>Materias:</strong> Civil, Familiar</span> &nbsp;|&nbsp; <span><strong>Época:</strong> Duodécima Época</span>
+                </div>
+                <p class="acc-summary"><strong>¿De qué trata?</strong> Examina si es posible promover un nuevo juicio autónomo para reclamar una pensión compensatoria que ya fue analizada y concedida en el divorcio incausado previo. Se determina que opera la cosa juzgada refleja para impedir la duplicidad de litigios sobre el mismo derecho.</p>
+                <p class="sjf-detail-line"><strong>Caso / Hechos:</strong> Una persona promovió un juicio posterior para reclamar nuevamente una pensión compensatoria ya resuelta y otorgada en un previo juicio de divorcio.</p>
+                <p class="sjf-detail-line"><strong>Aplicación práctica:</strong> En derecho familiar, evita cadenas interminables de litigios cuando el derecho principal ya fue declarado procedente, salvo que se trate de modificar el monto por cambio de circunstancias.</p>
+                <ul><li>La pensión compensatoria previamente juzgada con perspectiva de género genera cosa juzgada refleja.</li><li>Los alimentos pueden variar en su monto, pero no reabrir el debate sobre su procedencia originaria sin cambio de circunstancias.</li><li>Protege la seguridad jurídica al evitar juicios sucesivos por los mismos hechos.</li></ul>
+                <div class="sjf-rubro-box"><strong>Rubro oficial:</strong> Cuando una pensión compensatoria ya fue otorgada en un primer juicio de divorcio incausado, se actualiza la cosa juzgada refleja si vuelve a reclamarse de manera autónoma en un juicio posterior</div>
+                <a href="https://sjf2.scjn.gob.mx/detalle/tesis/2033099" target="_blank" rel="noopener noreferrer" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Ver ficha oficial en el SJF →</a>
+              </div>
+            </details>
+            
+
+            <details class="accordion sjf-card" style="background: #f0f8ff;"
+                data-tipo="tesis aislada"
+                data-instancia="tcc (otro circuito)"
+                data-obligatoria="orientadora"
+                data-materias="Constitucional|Amparo|Derechos Humanos"
+                data-search="2033106 ii.1o.p.3 k (12a.) deber de transparencia judicial al utilizar inteligencia artificial generativa en las resoluciones. el principio de transparencia judicial obliga a la persona juzgadora a declarar expresamente en la resolución cuando utilice inteligencia artificial generativa, precisando la fase en que intervino y la metodología seguida establece la obligación de los jueces de declarar expresamente si utilizaron inteligencia artificial en la sentencia, detallando fase y metodología, para salvaguardar el debido proceso, el recurso efectivo y la motivación humana inexcusable. tcc (otro circuito) constitucional amparo derechos humanos">
+              <summary>
+                <div class="acc-header">
+                    <div class="pixel-circle cyan"></div>
+                    <div class="acc-title-area">
+                        <span class="acc-badge sjf-badge-aislada">TESIS AISLADA</span>
+                        <span class="acc-badge sjf-badge-orientadora">Orientadora</span>
+                        <span class="acc-badge sjf-badge-inst">TCC (Otro Circuito)</span>
+                        <span class="acc-badge sjf-badge-clave">II.1o.P.3 K (12a.)</span>
+                        <span class="acc-badge sjf-badge-reg">Reg. 2033106</span>
+                        <strong class="acc-title" style="color: #0055ea; display: block; margin-top: 4px;">Deber de transparencia judicial al utilizar inteligencia artificial generativa en las resoluciones.</strong>
+                    </div>
+                </div>
+              </summary>
+              <div class="acc-body" style="border-left: 2px dashed #0055ea; font-family: 'VT323', monospace; font-size: 18px;">
+                <div class="acc-meta">
+                    <span><strong>Instancia:</strong> Tribunales Colegiados de Circuito</span><br>
+                    <span><strong>Materias:</strong> Constitucional, Amparo, Derechos Humanos</span> &nbsp;|&nbsp; <span><strong>Época:</strong> Duodécima Época</span>
+                </div>
+                <p class="acc-summary"><strong>¿De qué trata?</strong> Establece la obligación de los jueces de declarar expresamente si utilizaron inteligencia artificial en la sentencia, detallando fase y metodología, para salvaguardar el debido proceso, el recurso efectivo y la motivación humana inexcusable.</p>
+                <p class="sjf-detail-line"><strong>Caso / Hechos:</strong> Un tribunal abordó la ausencia de regulación sobre el uso de herramientas de inteligencia artificial generativa en la elaboración de fallos judiciales.</p>
+                <p class="sjf-detail-line"><strong>Aplicación práctica:</strong> Impacta directamente en la técnica de amparo al permitir a los justiciables identificar y combatir adecuadamente vicios derivados del uso de tecnología en los fallos.</p>
+                <ul><li>Se fundamenta en estándares éticos internacionales ante el vacío normativo local.</li><li>La decisión final y la motivación recaen exclusivamente en un ser humano.</li><li>La omisión de declarar su uso vulnera el derecho a un recurso efectivo y un juicio imparcial.</li></ul>
+                <div class="sjf-rubro-box"><strong>Rubro oficial:</strong> El principio de transparencia judicial obliga a la persona juzgadora a declarar expresamente en la resolución cuando utilice inteligencia artificial generativa, precisando la fase en que intervino y la metodología seguida</div>
+                <a href="https://sjf2.scjn.gob.mx/detalle/tesis/2033106" target="_blank" rel="noopener noreferrer" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Ver ficha oficial en el SJF →</a>
+              </div>
+            </details>
+            
+
+            <details class="accordion sjf-card" style="background: #f0f8ff;"
+                data-tipo="tesis aislada"
+                data-instancia="tcc (otro circuito)"
+                data-obligatoria="orientadora"
+                data-materias="Amparo|Administrativa"
+                data-search="2033112 xiii.1o.p.t.1 k (12a.) la multa a servidor público por incumplir amparo surte efectos al día siguiente de su notificación por oficio. la notificación por oficio del auto que impone una multa a una persona servidora pública por incumplir una ejecutoria de amparo surte efectos al día siguiente, para computar el plazo del recurso de queja en su contra el tribunal analiza cuándo debe computarse el plazo para interponer el recurso de queja contra una multa impuesta a un servidor público. se determina que la notificación por oficio surte efectos al día siguiente, protegiendo su derecho de defensa al actuar como persona física. tcc (otro circuito) amparo administrativa">
+              <summary>
+                <div class="acc-header">
+                    <div class="pixel-circle cyan"></div>
+                    <div class="acc-title-area">
+                        <span class="acc-badge sjf-badge-aislada">TESIS AISLADA</span>
+                        <span class="acc-badge sjf-badge-orientadora">Orientadora</span>
+                        <span class="acc-badge sjf-badge-inst">TCC (Otro Circuito)</span>
+                        <span class="acc-badge sjf-badge-clave">XIII.1o.P.T.1 K (12a.)</span>
+                        <span class="acc-badge sjf-badge-reg">Reg. 2033112</span>
+                        <strong class="acc-title" style="color: #0055ea; display: block; margin-top: 4px;">La multa a servidor público por incumplir amparo surte efectos al día siguiente de su notificación por oficio.</strong>
+                    </div>
+                </div>
+              </summary>
+              <div class="acc-body" style="border-left: 2px dashed #0055ea; font-family: 'VT323', monospace; font-size: 18px;">
+                <div class="acc-meta">
+                    <span><strong>Instancia:</strong> Tribunales Colegiados de Circuito</span><br>
+                    <span><strong>Materias:</strong> Amparo, Administrativa</span> &nbsp;|&nbsp; <span><strong>Época:</strong> Duodécima Época</span>
+                </div>
+                <p class="acc-summary"><strong>¿De qué trata?</strong> El tribunal analiza cuándo debe computarse el plazo para interponer el recurso de queja contra una multa impuesta a un servidor público. Se determina que la notificación por oficio surte efectos al día siguiente, protegiendo su derecho de defensa al actuar como persona física.</p>
+                <p class="sjf-detail-line"><strong>Caso / Hechos:</strong> Un servidor público fue multado por incumplir una ejecutoria de amparo y cuestionó el momento en que surtió efectos la notificación por oficio para computar su recurso.</p>
+                <p class="sjf-detail-line"><strong>Aplicación práctica:</strong> En litigio de amparo, otorga certeza sobre los plazos para recurrir multas a funcionarios, evitando que trámites internos reduzcan su tiempo de defensa.</p>
+                <ul><li>Aplica interpretación pro persona y pro actione.</li><li>El funcionario paga con su propio peculio, actuando como persona física.</li><li>Se evitan afectaciones por los trámites internos de recepción de oficios.</li></ul>
+                <div class="sjf-rubro-box"><strong>Rubro oficial:</strong> La notificación por oficio del auto que impone una multa a una persona servidora pública por incumplir una ejecutoria de amparo surte efectos al día siguiente, para computar el plazo del recurso de queja en su contra</div>
+                <a href="https://sjf2.scjn.gob.mx/detalle/tesis/2033112" target="_blank" rel="noopener noreferrer" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Ver ficha oficial en el SJF →</a>
+              </div>
+            </details>
+            
+
+            <details class="accordion sjf-card" style="background: #f0f8ff;"
+                data-tipo="tesis aislada"
+                data-instancia="tcc (otro circuito)"
+                data-obligatoria="orientadora"
+                data-materias="Constitucional|Derechos Humanos"
+                data-search="2033143 ii.1o.p.1 k (12a.) obligación judicial de emitir versión auditiva de resoluciones cuando el destinatario no pueda leerlas o comprenderlas. cuando el destinatario de una resolución judicial está impedido para leerla o comprenderla efectivamente, el juzgador tiene la obligación constitucional y convencional de emitir de oficio una versión auditiva se aborda la necesidad de garantizar una justicia accesible y comprensible para personas con impedimentos de lectura. el tribunal establece que las sentencias son actos comunicativos del estado que deben traducirse en formatos auditivos de oficio. tcc (otro circuito) constitucional derechos humanos">
+              <summary>
+                <div class="acc-header">
+                    <div class="pixel-circle cyan"></div>
+                    <div class="acc-title-area">
+                        <span class="acc-badge sjf-badge-aislada">TESIS AISLADA</span>
+                        <span class="acc-badge sjf-badge-orientadora">Orientadora</span>
+                        <span class="acc-badge sjf-badge-inst">TCC (Otro Circuito)</span>
+                        <span class="acc-badge sjf-badge-clave">II.1o.P.1 K (12a.)</span>
+                        <span class="acc-badge sjf-badge-reg">Reg. 2033143</span>
+                        <strong class="acc-title" style="color: #0055ea; display: block; margin-top: 4px;">Obligación judicial de emitir versión auditiva de resoluciones cuando el destinatario no pueda leerlas o comprenderlas.</strong>
+                    </div>
+                </div>
+              </summary>
+              <div class="acc-body" style="border-left: 2px dashed #0055ea; font-family: 'VT323', monospace; font-size: 18px;">
+                <div class="acc-meta">
+                    <span><strong>Instancia:</strong> Tribunales Colegiados de Circuito</span><br>
+                    <span><strong>Materias:</strong> Constitucional, Derechos Humanos</span> &nbsp;|&nbsp; <span><strong>Época:</strong> Duodécima Época</span>
+                </div>
+                <p class="acc-summary"><strong>¿De qué trata?</strong> Se aborda la necesidad de garantizar una justicia accesible y comprensible para personas con impedimentos de lectura. El tribunal establece que las sentencias son actos comunicativos del Estado que deben traducirse en formatos auditivos de oficio.</p>
+                <p class="sjf-detail-line"><strong>Caso / Hechos:</strong> Una persona con impedimentos para leer o comprender una resolución judicial exigió mecanismos accesibles para conocer el contenido de la decisión.</p>
+                <p class="sjf-detail-line"><strong>Aplicación práctica:</strong> Obliga a los juzgadores a implementar ajustes razonables y formatos accesibles, revolucionando la práctica inclusiva en tribunales.</p>
+                <ul><li>La sentencia es un acto comunicativo del Estado.</li><li>Garantiza el acceso a una justicia completa e igualitaria.</li><li>Evita la exclusión de personas con dificultades de comprensión lectora.</li></ul>
+                <div class="sjf-rubro-box"><strong>Rubro oficial:</strong> Cuando el destinatario de una resolución judicial está impedido para leerla o comprenderla efectivamente, el juzgador tiene la obligación constitucional y convencional de emitir de oficio una versión auditiva</div>
+                <a href="https://sjf2.scjn.gob.mx/detalle/tesis/2033143" target="_blank" rel="noopener noreferrer" class="xp-button" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'VT323', monospace; font-size: 16px;">Ver ficha oficial en el SJF →</a>
+              </div>
+            </details>
+            
+                </div>
+                <script type="application/json" id="sjf-report-data">[{"registro_digital": "2033085", "clave_tesis": "P./J. 259/2026 (12a.)", "tipo_criterio": "Jurisprudencia", "instancia": "Suprema Corte de Justicia de la Nación", "instancia_corta": "SCJN", "obligatoriedad_qroo": "Obligatoria en Q.Roo", "nivel_alerta": "Alta", "epoca": "Duodécima Época", "fecha_publicacion": "2026-12-11", "rubro_oficial": "El principio de relatividad de las sentencias de amparo no impide ordenar medidas que beneficien a otras personas cuando se busca garantizar el acceso al aborto voluntario", "url": "https://sjf2.scjn.gob.mx/detalle/tesis/2033085", "titulo_claro": "Flexibilización del principio de relatividad en amparos sobre acceso al aborto voluntario", "de_que_trata": "Determina si las sentencias de amparo pueden generar efectos generales para garantizar el aborto. La SCJN concluye que el principio de relatividad puede flexibilizarse para remover barreras institucionales y proteger el derecho a la salud.", "hechos_resumen": "Juicio de amparo promovido contra omisiones de autoridades de salud que obstaculizan el acceso efectivo al aborto voluntario.", "criterio_practico": "Clave en litigio estratégico y derechos humanos, permitiendo obtener sentencias que beneficien colectivamente a personas con capacidad de gestar.", "materias": ["Constitucional", "Amparo", "Salud"], "puntos_clave": ["Excepción al principio de relatividad de las sentencias.", "Combate barreras institucionales y discriminación estructural.", "Protege el derecho a la salud reproductiva de manera efectiva."]}, {"registro_digital": "2033090", "clave_tesis": "P./J. 264/2026 (12a.)", "tipo_criterio": "Jurisprudencia", "instancia": "Suprema Corte de Justicia de la Nación", "instancia_corta": "SCJN", "obligatoriedad_qroo": "Obligatoria en Q.Roo", "nivel_alerta": "Alta", "epoca": "Duodécima Época", "fecha_publicacion": "2026-12-11", "rubro_oficial": "La inclusión en la lista de personas bloqueadas por la UIF es una medida preventiva para proteger el sistema financiero, no una sanción penal ni una declaración de culpabilidad", "url": "https://sjf2.scjn.gob.mx/detalle/tesis/2033090", "titulo_claro": "El bloqueo de cuentas de la UIF es una medida preventiva y no una sanción penal", "de_que_trata": "Analiza la naturaleza jurídica del bloqueo de cuentas por la UIF frente al derecho penal. Se establece que es una medida cautelar administrativa para proteger el sistema financiero, por lo que no rige directamente la presunción de inocencia.", "hechos_resumen": "Planteamiento donde un afectado argumenta que el bloqueo de cuentas de la UIF viola la presunción de inocencia al constituir una pena anticipada.", "criterio_practico": "Esencial para el derecho administrativo sancionador y amparo, delimitando los remedios legales adecuados para combatir estas medidas financieras.", "materias": ["Administrativo", "Constitucional", "Penal"], "puntos_clave": ["No constituye una pena ni una declaración de culpabilidad.", "Requiere indicios suficientes de actividades ilícitas.", "Es susceptible de defensa a través de los medios legales conducentes."]}, {"registro_digital": "2033092", "clave_tesis": "P./J. 263/2026 (12a.)", "tipo_criterio": "Jurisprudencia", "instancia": "Suprema Corte de Justicia de la Nación", "instancia_corta": "SCJN", "obligatoriedad_qroo": "Obligatoria en Q.Roo", "nivel_alerta": "Alta", "epoca": "Duodécima Época", "fecha_publicacion": "2026-12-11", "rubro_oficial": "La UIF puede bloquear cuentas bancarias para cumplir compromisos internacionales, sin necesidad de una solicitud extranjera", "url": "https://sjf2.scjn.gob.mx/detalle/tesis/2033092", "titulo_claro": "La UIF puede bloquear cuentas por compromisos internacionales sin necesidad de petición extranjera", "de_que_trata": "Analiza si la Unidad de Inteligencia Financiera requiere una solicitud del extranjero para ordenar el bloqueo de cuentas. La Suprema Corte determina que la UIF puede hacerlo de oficio para cumplir compromisos internacionales y proteger el sistema financiero.", "hechos_resumen": "Supuesto en el que la UIF ordena el bloqueo de cuentas bancarias por posibles actividades ilícitas sin que exista una petición de autoridad extranjera.", "criterio_practico": "Útil para litigar amparos contra bloqueos de cuentas, aclarando que la ausencia de solicitud internacional no los vuelve ilegales si se fundamentan en prevención financiera.", "materias": ["Administrativo", "Bancario", "Constitucional"], "puntos_clave": ["La UIF tiene facultades para prevenir operaciones con recursos de procedencia ilícita.", "No es indispensable una solicitud formal del extranjero.", "Busca proteger la integridad del sistema financiero mexicano."]}, {"registro_digital": "2033100", "clave_tesis": "P./J. 271/2026 (12a.)", "tipo_criterio": "Jurisprudencia", "instancia": "Suprema Corte de Justicia de la Nación", "instancia_corta": "SCJN", "obligatoriedad_qroo": "Obligatoria en Q.Roo", "nivel_alerta": "Alta", "epoca": "Duodécima Época", "fecha_publicacion": "2026-12-11", "rubro_oficial": "La clausura temporal de establecimientos tiene límites legales que garantizan la seguridad jurídica", "url": "https://sjf2.scjn.gob.mx/detalle/tesis/2033100", "titulo_claro": "La clausura temporal de establecimientos dura solo el tiempo necesario para corregir irregularidades.", "de_que_trata": "El problema jurídico radica en si la falta de un plazo expreso en la ley vuelve arbitraria la clausura temporal. La SCJN determina que su duración está implícitamente limitada al tiempo estrictamente necesario para eliminar el riesgo, garantizando la seguridad jurídica.", "hechos_resumen": "Una autoridad ordenó la clausura temporal de un establecimiento mercantil sin fijar un plazo específico en la norma.", "criterio_practico": "En el amparo, permite impugnar clausuras que se pretendan prolongar injustificadamente más allá de la subsanación de las irregularidades.", "materias": ["Administrativa", "Constitucional"], "puntos_clave": ["La clausura temporal no es una pena perpetua ni indefinida.", "Su vigencia depende de que subsistan las condiciones de riesgo detectadas.", "Se puede levantar la medida en cuanto se cumplan las exigencias de seguridad."]}, {"registro_digital": "2033120", "clave_tesis": "P./J. 277/2026 (12a.)", "tipo_criterio": "Jurisprudencia", "instancia": "Suprema Corte de Justicia de la Nación", "instancia_corta": "SCJN", "obligatoriedad_qroo": "Obligatoria en Q.Roo", "nivel_alerta": "Alta", "epoca": "Duodécima Época", "fecha_publicacion": "2026-12-11", "rubro_oficial": "La ratificación de firmas ante fedatario para iniciar el procedimiento especial en demandas de 250,000 UDIS o más no vulnera el acceso a la justicia", "url": "https://sjf2.scjn.gob.mx/detalle/tesis/2033120", "titulo_claro": "Exigir ratificación de firmas ante fedatario en juicios de 250,000 UDIS o más no viola el acceso a la justicia", "de_que_trata": "Examina la constitucionalidad de condicionar el procedimiento especial mercantil a la ratificación ante notario o fedatario. Se resuelve que es una medida proporcional para dar certeza sin cerrar la puerta a la justicia, ya que queda a salvo la vía ordinaria.", "hechos_resumen": "Caso donde se cuestiona el requisito formal de ratificar firmas ante fedatario para acceder al procedimiento especial en créditos de cuantía elevada.", "criterio_practico": "Orienta a los abogados postulantes sobre los requisitos de procedibilidad en juicios mercantiles de cuantía alta, evitando desechar la vía ordinaria.", "materias": ["Mercantil", "Constitucional"], "puntos_clave": ["Aplica para créditos de 250,000 UDIS o más.", "Brinda certeza sobre la voluntad de las partes al iniciar el juicio.", "No conculca el derecho de acceso a la justicia porque la vía ordinaria sigue disponible."]}, {"registro_digital": "2033128", "clave_tesis": "P./J. 273/2026 (12a.)", "tipo_criterio": "Jurisprudencia", "instancia": "Suprema Corte de Justicia de la Nación", "instancia_corta": "SCJN", "obligatoriedad_qroo": "Obligatoria en Q.Roo", "nivel_alerta": "Alta", "epoca": "Duodécima Época", "fecha_publicacion": "2026-12-11", "rubro_oficial": "La Ley Federal del Trabajo permite individualizar la reparación del daño según la afectación sufrida por cada víctima", "url": "https://sjf2.scjn.gob.mx/detalle/tesis/2033128", "titulo_claro": "Individualización de la reparación del daño laboral conforme al Código Civil y Ley Federal del Trabajo", "de_que_trata": "Aborda cómo calcular la indemnización por daños laborales utilizando los parámetros de la LFT. La Corte establece que el juzgador debe graduar el monto según la afectación particular para lograr una reparación integral.", "hechos_resumen": "Controversia sobre la cuantificación de la indemnización por daños en la que se aplican supletoriamente reglas laborales y civiles.", "criterio_practico": "Fundamental para abogados laboralistas y civiles al momento de argumentar y probar el monto exacto de las indemnizaciones por incapacidad o muerte.", "materias": ["Laboral", "Civil"], "puntos_clave": ["Permite adaptar la indemnización al tipo y gravedad del daño.", "Considera supuestos como incapacidad parcial, total o muerte.", "Garantiza el derecho humano a una reparación integral."]}, {"registro_digital": "2033099", "clave_tesis": "VII.2o.C.6 C (12a.)", "tipo_criterio": "Tesis Aislada", "instancia": "Tribunales Colegiados de Circuito", "instancia_corta": "TCC (Otro Circuito)", "obligatoriedad_qroo": "Orientadora", "nivel_alerta": "Media", "epoca": "Duodécima Época", "fecha_publicacion": "2026-12-11", "rubro_oficial": "Cuando una pensión compensatoria ya fue otorgada en un primer juicio de divorcio incausado, se actualiza la cosa juzgada refleja si vuelve a reclamarse de manera autónoma en un juicio posterior", "url": "https://sjf2.scjn.gob.mx/detalle/tesis/2033099", "titulo_claro": "Existe cosa juzgada refleja si se demanda de forma autónoma una pensión compensatoria ya otorgada en el divorcio.", "de_que_trata": "Examina si es posible promover un nuevo juicio autónomo para reclamar una pensión compensatoria que ya fue analizada y concedida en el divorcio incausado previo. Se determina que opera la cosa juzgada refleja para impedir la duplicidad de litigios sobre el mismo derecho.", "hechos_resumen": "Una persona promovió un juicio posterior para reclamar nuevamente una pensión compensatoria ya resuelta y otorgada en un previo juicio de divorcio.", "criterio_practico": "En derecho familiar, evita cadenas interminables de litigios cuando el derecho principal ya fue declarado procedente, salvo que se trate de modificar el monto por cambio de circunstancias.", "materias": ["Civil", "Familiar"], "puntos_clave": ["La pensión compensatoria previamente juzgada con perspectiva de género genera cosa juzgada refleja.", "Los alimentos pueden variar en su monto, pero no reabrir el debate sobre su procedencia originaria sin cambio de circunstancias.", "Protege la seguridad jurídica al evitar juicios sucesivos por los mismos hechos."]}, {"registro_digital": "2033106", "clave_tesis": "II.1o.P.3 K (12a.)", "tipo_criterio": "Tesis Aislada", "instancia": "Tribunales Colegiados de Circuito", "instancia_corta": "TCC (Otro Circuito)", "obligatoriedad_qroo": "Orientadora", "nivel_alerta": "Media", "epoca": "Duodécima Época", "fecha_publicacion": "2026-12-11", "rubro_oficial": "El principio de transparencia judicial obliga a la persona juzgadora a declarar expresamente en la resolución cuando utilice inteligencia artificial generativa, precisando la fase en que intervino y la metodología seguida", "url": "https://sjf2.scjn.gob.mx/detalle/tesis/2033106", "titulo_claro": "Deber de transparencia judicial al utilizar inteligencia artificial generativa en las resoluciones.", "de_que_trata": "Establece la obligación de los jueces de declarar expresamente si utilizaron inteligencia artificial en la sentencia, detallando fase y metodología, para salvaguardar el debido proceso, el recurso efectivo y la motivación humana inexcusable.", "hechos_resumen": "Un tribunal abordó la ausencia de regulación sobre el uso de herramientas de inteligencia artificial generativa en la elaboración de fallos judiciales.", "criterio_practico": "Impacta directamente en la técnica de amparo al permitir a los justiciables identificar y combatir adecuadamente vicios derivados del uso de tecnología en los fallos.", "materias": ["Constitucional", "Amparo", "Derechos Humanos"], "puntos_clave": ["Se fundamenta en estándares éticos internacionales ante el vacío normativo local.", "La decisión final y la motivación recaen exclusivamente en un ser humano.", "La omisión de declarar su uso vulnera el derecho a un recurso efectivo y un juicio imparcial."]}, {"registro_digital": "2033112", "clave_tesis": "XIII.1o.P.T.1 K (12a.)", "tipo_criterio": "Tesis Aislada", "instancia": "Tribunales Colegiados de Circuito", "instancia_corta": "TCC (Otro Circuito)", "obligatoriedad_qroo": "Orientadora", "nivel_alerta": "Media", "epoca": "Duodécima Época", "fecha_publicacion": "2026-12-11", "rubro_oficial": "La notificación por oficio del auto que impone una multa a una persona servidora pública por incumplir una ejecutoria de amparo surte efectos al día siguiente, para computar el plazo del recurso de queja en su contra", "url": "https://sjf2.scjn.gob.mx/detalle/tesis/2033112", "titulo_claro": "La multa a servidor público por incumplir amparo surte efectos al día siguiente de su notificación por oficio.", "de_que_trata": "El tribunal analiza cuándo debe computarse el plazo para interponer el recurso de queja contra una multa impuesta a un servidor público. Se determina que la notificación por oficio surte efectos al día siguiente, protegiendo su derecho de defensa al actuar como persona física.", "hechos_resumen": "Un servidor público fue multado por incumplir una ejecutoria de amparo y cuestionó el momento en que surtió efectos la notificación por oficio para computar su recurso.", "criterio_practico": "En litigio de amparo, otorga certeza sobre los plazos para recurrir multas a funcionarios, evitando que trámites internos reduzcan su tiempo de defensa.", "materias": ["Amparo", "Administrativa"], "puntos_clave": ["Aplica interpretación pro persona y pro actione.", "El funcionario paga con su propio peculio, actuando como persona física.", "Se evitan afectaciones por los trámites internos de recepción de oficios."]}, {"registro_digital": "2033143", "clave_tesis": "II.1o.P.1 K (12a.)", "tipo_criterio": "Tesis Aislada", "instancia": "Tribunales Colegiados de Circuito", "instancia_corta": "TCC (Otro Circuito)", "obligatoriedad_qroo": "Orientadora", "nivel_alerta": "Media", "epoca": "Duodécima Época", "fecha_publicacion": "2026-12-11", "rubro_oficial": "Cuando el destinatario de una resolución judicial está impedido para leerla o comprenderla efectivamente, el juzgador tiene la obligación constitucional y convencional de emitir de oficio una versión auditiva", "url": "https://sjf2.scjn.gob.mx/detalle/tesis/2033143", "titulo_claro": "Obligación judicial de emitir versión auditiva de resoluciones cuando el destinatario no pueda leerlas o comprenderlas.", "de_que_trata": "Se aborda la necesidad de garantizar una justicia accesible y comprensible para personas con impedimentos de lectura. El tribunal establece que las sentencias son actos comunicativos del Estado que deben traducirse en formatos auditivos de oficio.", "hechos_resumen": "Una persona con impedimentos para leer o comprender una resolución judicial exigió mecanismos accesibles para conocer el contenido de la decisión.", "criterio_practico": "Obliga a los juzgadores a implementar ajustes razonables y formatos accesibles, revolucionando la práctica inclusiva en tribunales.", "materias": ["Constitucional", "Derechos Humanos"], "puntos_clave": ["La sentencia es un acto comunicativo del Estado.", "Garantiza el acceso a una justicia completa e igualitaria.", "Evita la exclusión de personas con dificultades de comprensión lectora."]}]</script>
+            </div>
+        </div>
+        <div class="footer-bar">
+            <div style="cursor:pointer;" onclick="toggleMusic()" id="musicBtn">▶ música</div>
+            <div>૮ ˶ ˆ ᴥ ˆ ˶ ა SJF Semanal</div>
+        </div>
+    </div>
+
+    <img src="../../corner_gif.gif" class="corner-gif" alt="cute corner anim">
+    <img src="../../rofa_cat.gif" class="corner-gif-right" alt="cute cat anim">
+    <img src="../../jellyfish.png" id="floatingJellyfish" class="floating-jellyfish" alt="medusa flotante" draggable="false">
+    <audio id="bgMusic" src="../../bg_music.mp3" loop preload="auto"></audio>
+
+    <script>
+        
+        function initSjfReportFilters(rootEl) {
+            const scope = rootEl || document;
+            const container = scope.querySelector ? (scope.querySelector('.sjf-report-root') || scope) : document;
+            const cards = Array.from(container.querySelectorAll('.sjf-card'));
+            if (!cards.length) return;
+
+            let activeTipo = 'all';
+            let activeAlcance = 'all';
+            const materiaSelect = container.querySelector('.sjf-filter-materia');
+            const searchInput = container.querySelector('.sjf-search-input');
+            const counterEl = container.querySelector('.sjf-filter-count');
+
+            if (materiaSelect && materiaSelect.options.length <= 1) {
+                const matSet = new Set();
+                cards.forEach(c => {
+                    (c.dataset.materias || '').split('|').forEach(m => {
+                        const t = m.trim();
+                        if (t) matSet.add(t);
+                    });
+                });
+                Array.from(matSet).sort((a, b) => a.localeCompare(b, 'es')).forEach(mat => {
+                    const opt = document.createElement('option');
+                    opt.value = mat.toLowerCase();
+                    opt.textContent = mat;
+                    materiaSelect.appendChild(opt);
+                });
+            }
+
+            function applyFilters() {
+                const matVal = materiaSelect ? materiaSelect.value.toLowerCase().trim() : '';
+                const q = searchInput ? searchInput.value.toLowerCase().trim() : '';
+                let visible = 0;
+
+                cards.forEach(card => {
+                    const tipo = (card.dataset.tipo || '').toLowerCase();
+                    const inst = (card.dataset.instancia || '').toLowerCase();
+                    const oblig = (card.dataset.obligatoria || '').toLowerCase();
+                    const mats = (card.dataset.materias || '').toLowerCase();
+                    const searchBlob = (card.dataset.search || '').toLowerCase();
+
+                    const okTipo = activeTipo === 'all' || tipo === activeTipo;
+                    let okAlcance = true;
+                    if (activeAlcance === 'obligatoria') {
+                        okAlcance = oblig === 'obligatoria en q.roo';
+                    } else if (activeAlcance === 'scjn') {
+                        okAlcance = inst === 'scjn';
+                    } else if (activeAlcance === 'qroo') {
+                        okAlcance = inst === 'pleno regional centro-sur' || inst === '27° circuito (q.roo)';
+                    } else if (activeAlcance === 'otros') {
+                        okAlcance = inst.includes('otro') || inst.includes('otra');
+                    }
+                    const okMat = !matVal || mats.split('|').map(x => x.trim()).includes(matVal);
+                    const okSearch = !q || searchBlob.includes(q);
+
+                    const show = okTipo && okAlcance && okMat && okSearch;
+                    card.style.display = show ? '' : 'none';
+                    if (show) visible++;
+                });
+
+                if (counterEl) {
+                    counterEl.textContent = 'Mostrando ' + visible + ' de ' + cards.length + ' criterios';
+                }
+            }
+
+            container.querySelectorAll('.sjf-filter-tipo').forEach(btn => {
+                btn.onclick = () => {
+                    container.querySelectorAll('.sjf-filter-tipo').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    activeTipo = (btn.dataset.value || 'all').toLowerCase();
+                    applyFilters();
+                };
+            });
+
+            container.querySelectorAll('.sjf-filter-alcance').forEach(btn => {
+                btn.onclick = () => {
+                    container.querySelectorAll('.sjf-filter-alcance').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    activeAlcance = (btn.dataset.value || 'all').toLowerCase();
+                    applyFilters();
+                };
+            });
+
+            if (materiaSelect) materiaSelect.onchange = applyFilters;
+            if (searchInput) searchInput.oninput = applyFilters;
+            applyFilters();
+        }
+
+                // === MEDUSA FLOTANTE INTERACTIVA (ARRASTRAR Y PICAR) ===
+        (function initFloatingJellyfish() {
+            const jelly = document.getElementById('floatingJellyfish');
+            if (!jelly) return;
+
+            let jx = Math.max(60, window.innerWidth * 0.18);
+            let jy = Math.max(100, window.innerHeight * 0.65);
+            let jvx = 0.4;
+            let jvy = -0.8;
+            let targetX = window.innerWidth * 0.75;
+            let targetY = window.innerHeight * 0.25;
+            let pulseTimer = 0;
+            let pulseDuration = 135;
+            let currentAngle = 0;
+            let targetAngle = 0;
+            let lastJellyTime = performance.now();
+            let pokeBoost = 0;
+
+            let isDragging = false;
+            let activePointerId = null;
+            let hasDragged = false;
+            let dragStartX = 0;
+            let dragStartY = 0;
+            let dragOffsetX = 0;
+            let dragOffsetY = 0;
+            let lastDragX = 0;
+            let lastDragY = 0;
+            let lastDragTime = 0;
+            let dragVx = 0;
+            let dragVy = 0;
+            let lastDragBubbleTime = 0;
+
+            jelly.addEventListener('dragstart', function(e) {
+                e.preventDefault();
+            });
+
+            function clamp(val, minVal, maxVal) {
+                return Math.max(minVal, Math.min(maxVal, val));
+            }
+
+            function getBounds() {
+                return {
+                    maxW: Math.max(100, window.innerWidth - 70),
+                    maxH: Math.max(100, window.innerHeight - 75)
+                };
+            }
+
+            function pickNewTarget() {
+                const pad = 70;
+                const w = Math.max(300, window.innerWidth);
+                const h = Math.max(300, window.innerHeight);
+                targetX = pad + Math.random() * (w - pad * 2);
+                targetY = pad + Math.random() * (h - pad * 2);
+            }
+
+            function spawnJellyBubble(x, y, burst) {
+                if (document.hidden) return;
+                const b = document.createElement('div');
+                b.className = 'cursor-bubble';
+                const sx = window.scrollX || window.pageXOffset || 0;
+                const sy = window.scrollY || window.pageYOffset || 0;
+                const spreadX = burst ? 30 : 14;
+                const spreadY = burst ? 24 : 8;
+                b.style.left = (x + sx + 28 + (Math.random() * spreadX - spreadX / 2)) + 'px';
+                b.style.top = (y + sy + 46 + (Math.random() * spreadY - spreadY / 2)) + 'px';
+                const size = Math.random() * (burst ? 8 : 6) + 4;
+                b.style.width = size + 'px';
+                b.style.height = size + 'px';
+                document.body.appendChild(b);
+                setTimeout(() => b.remove(), 800);
+            }
+
+            function pokeJellyfish(clientX, clientY) {
+                const centerX = jx + 29;
+                const centerY = jy + 30;
+                let dx = centerX - clientX;
+                let dy = centerY - clientY;
+                let mag = Math.hypot(dx, dy);
+
+                if (mag < 4) {
+                    const ang = Math.random() * Math.PI * 2;
+                    dx = Math.cos(ang);
+                    dy = Math.sin(ang);
+                } else {
+                    dx /= mag;
+                    dy /= mag;
+                }
+
+                // Ligero sesgo ascendente para simular impulso natural de nado
+                dy -= 0.45;
+
+                // Orientar hacia el interior si está cerca de los bordes de la ventana
+                const bounds = getBounds();
+                if (jx < 80) dx = Math.abs(dx) + 0.35;
+                if (jx > bounds.maxW - 80) dx = -(Math.abs(dx) + 0.35);
+                if (jy < 80) dy = Math.abs(dy) + 0.35;
+                if (jy > bounds.maxH - 80) dy = -(Math.abs(dy) + 0.45);
+
+                mag = Math.hypot(dx, dy) || 1;
+                dx /= mag;
+                dy /= mag;
+
+                const speed = 5.8 + Math.random() * 2.0;
+                jvx = dx * speed;
+                jvy = dy * speed;
+
+                pulseTimer = 0;
+                pulseDuration = 85;
+                pokeBoost = 1.0;
+                targetAngle = clamp(jvx * 6.5, -38, 38);
+
+                const pad = 70;
+                targetX = clamp(jx + dx * 260, pad, Math.max(pad, bounds.maxW));
+                targetY = clamp(jy + dy * 220, pad, Math.max(pad, bounds.maxH));
+
+                for (let i = 0; i < 7; i++) {
+                    spawnJellyBubble(jx, jy, true);
+                }
+            }
+
+            jelly.addEventListener('pointerdown', function(e) {
+                if (e.pointerType === 'mouse' && e.button !== 0) return;
+                e.preventDefault();
+                e.stopPropagation();
+
+                isDragging = true;
+                activePointerId = e.pointerId;
+                hasDragged = false;
+                dragStartX = e.clientX;
+                dragStartY = e.clientY;
+                dragOffsetX = e.clientX - jx;
+                dragOffsetY = e.clientY - jy;
+                lastDragX = e.clientX;
+                lastDragY = e.clientY;
+                lastDragTime = performance.now();
+                dragVx = 0;
+                dragVy = 0;
+                pokeBoost = 0.55;
+                jelly.classList.add('is-dragging');
+
+                if (jelly.setPointerCapture) {
+                    try {
+                        jelly.setPointerCapture(e.pointerId);
+                    } catch (err) {}
+                }
+
+                for (let i = 0; i < 2; i++) {
+                    spawnJellyBubble(jx, jy, true);
+                }
+            });
+
+            window.addEventListener('pointermove', function(e) {
+                if (!isDragging || e.pointerId !== activePointerId) return;
+
+                if (!hasDragged && Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 5) {
+                    hasDragged = true;
+                }
+
+                const bounds = getBounds();
+                jx = clamp(e.clientX - dragOffsetX, 10, bounds.maxW);
+                jy = clamp(e.clientY - dragOffsetY, 10, bounds.maxH);
+
+                const now = performance.now();
+                const dtMs = Math.max(8, now - lastDragTime);
+                const instVx = ((e.clientX - lastDragX) / dtMs) * 16.666;
+                const instVy = ((e.clientY - lastDragY) / dtMs) * 16.666;
+                dragVx = dragVx * 0.45 + instVx * 0.55;
+                dragVy = dragVy * 0.45 + instVy * 0.55;
+
+                lastDragX = e.clientX;
+                lastDragY = e.clientY;
+                lastDragTime = now;
+
+                targetAngle = clamp(dragVx * 5.5, -38, 38);
+
+                if (now - lastDragBubbleTime >= 45) {
+                    lastDragBubbleTime = now;
+                    spawnJellyBubble(jx, jy, false);
+                }
+            });
+
+            function finishDrag(e) {
+                if (!isDragging || (e.pointerId !== undefined && e.pointerId !== activePointerId)) return;
+
+                isDragging = false;
+                jelly.classList.remove('is-dragging');
+                if (jelly.releasePointerCapture && activePointerId !== null) {
+                    try {
+                        if (jelly.hasPointerCapture && jelly.hasPointerCapture(activePointerId)) {
+                            jelly.releasePointerCapture(activePointerId);
+                        }
+                    } catch (err) {}
+                }
+                activePointerId = null;
+
+                if (!hasDragged) {
+                    const cx = typeof e.clientX === 'number' ? e.clientX : (jx + 29);
+                    const cy = typeof e.clientY === 'number' ? e.clientY : (jy + 30);
+                    pokeJellyfish(cx, cy);
+                    return;
+                }
+
+                if (performance.now() - lastDragTime > 120) {
+                    dragVx *= 0.2;
+                    dragVy *= 0.2;
+                }
+
+                jvx = clamp(dragVx * 0.85, -9, 9);
+                jvy = clamp(dragVy * 0.85, -9, 9);
+                pulseTimer = 0;
+                pokeBoost = 0.45;
+                targetAngle = clamp(jvx * 6.5, -38, 38);
+                pickNewTarget();
+
+                for (let i = 0; i < 3; i++) {
+                    spawnJellyBubble(jx, jy, true);
+                }
+            }
+
+            window.addEventListener('pointerup', finishDrag);
+            window.addEventListener('pointercancel', finishDrag);
+
+            function animateJellyfish(now) {
+                let dt = (now - lastJellyTime) / 16.666;
+                lastJellyTime = now;
+                if (dt > 2.5 || dt <= 0 || isNaN(dt)) dt = 1.0;
+
+                pokeBoost *= Math.pow(0.90, dt);
+
+                if (!isDragging) {
+                    pulseTimer += dt;
+                    if (pulseTimer >= pulseDuration) {
+                        pulseTimer = 0;
+                        pulseDuration = 125 + Math.random() * 35;
+
+                        const dist = Math.hypot(targetX - jx, targetY - jy);
+                        if (dist < 140 || Math.random() < 0.25) {
+                            pickNewTarget();
+                        }
+
+                        const dx = targetX - jx;
+                        const dy = targetY - jy;
+                        const horizDir = Math.max(-1.6, Math.min(1.6, dx * 0.009)) + (Math.random() - 0.5) * 0.5;
+                        const vertThrust = dy < 0 ? -(1.9 + Math.random() * 0.55) : -(0.85 + Math.random() * 0.35);
+
+                        jvx += horizDir;
+                        jvy = vertThrust;
+                        targetAngle = clamp(jvx * 14, -25, 25);
+
+                        if (Math.random() < 0.65) {
+                            spawnJellyBubble(jx, jy, false);
+                        }
+                    }
+
+                    jvx *= Math.pow(0.985, dt);
+                    jvy *= Math.pow(0.975, dt);
+                    jvy += 0.018 * dt;
+                    if (jvy > 0.75) {
+                        jvy = 0.75 + (jvy - 0.75) * Math.pow(0.92, dt);
+                    }
+
+                    const waveX = Math.sin(now * 0.0022) * 0.25;
+                    jx += (jvx + waveX) * dt;
+                    jy += jvy * dt;
+
+                    const bounds = getBounds();
+                    if (jx < 15) { jx = 15; jvx = Math.abs(jvx) * 0.8 + 0.4; targetX = window.innerWidth * 0.7; }
+                    if (jx > bounds.maxW) { jx = bounds.maxW; jvx = -Math.abs(jvx) * 0.8 - 0.4; targetX = window.innerWidth * 0.3; }
+                    if (jy < 15) { jy = 15; jvy = 0.4; targetY = window.innerHeight * 0.75; }
+                    if (jy > bounds.maxH) { jy = bounds.maxH; jvy = -1.6; targetY = window.innerHeight * 0.25; }
+                }
+
+                const phase = pulseTimer / pulseDuration;
+                let scaleX = 1.0;
+                let scaleY = 1.0;
+                if (phase < 0.28) {
+                    const s = Math.sin((phase / 0.28) * Math.PI);
+                    scaleX = 1.0 - 0.16 * s;
+                    scaleY = 1.0 + 0.18 * s;
+                } else if (phase < 0.68) {
+                    const s2 = Math.sin(((phase - 0.28) / 0.40) * Math.PI);
+                    scaleX = 1.0 + 0.09 * s2;
+                    scaleY = 1.0 - 0.08 * s2;
+                } else {
+                    const s3 = Math.sin(((phase - 0.68) / 0.32) * Math.PI);
+                    scaleX = 1.0 - 0.02 * s3;
+                    scaleY = 1.0 + 0.02 * s3;
+                }
+
+                if (!isDragging && pokeBoost > 0.01) {
+                    scaleX -= 0.14 * pokeBoost;
+                    scaleY += 0.16 * pokeBoost;
+                }
+
+                const wobble = isDragging ? 0 : Math.sin(now * 0.003) * 4;
+                const angleSpeed = isDragging ? 0.22 : 0.08;
+                currentAngle += ((targetAngle + wobble) - currentAngle) * Math.min(1, angleSpeed * dt);
+
+                jelly.style.transform = "translate3d(" + jx.toFixed(1) + "px, " + jy.toFixed(1) + "px, 0) rotate(" + currentAngle.toFixed(1) + "deg) scale(" + scaleX.toFixed(3) + ", " + scaleY.toFixed(3) + ")";
+
+                requestAnimationFrame(animateJellyfish);
+            }
+
+            requestAnimationFrame(animateJellyfish);
+        })();
+        document.addEventListener('DOMContentLoaded', () => initSjfReportFilters(document));
+        const audio = document.getElementById('bgMusic');
+        const btn = document.getElementById('musicBtn');
+        function toggleMusic() {
+            if (!audio) return;
+            if (audio.paused) { audio.play().then(() => { if (btn) btn.textContent = '⏸ música'; }).catch(() => {}); }
+            else { audio.pause(); if (btn) btn.textContent = '▶ música'; }
+        }
+    </script>
+</body>
+</html>
