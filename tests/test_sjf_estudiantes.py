@@ -342,6 +342,41 @@ class TestSJFEstudiantes(unittest.TestCase):
             self.assertNotIn("jurisprudencia", dof_view.get_text(" ", strip=True).lower())
             self.assertNotIn("jurisprudencia", menu_bar.get_text(" ", strip=True).lower())
 
+    def test_parsear_html_bgbg(self):
+        sample_html = """
+        <p>En #ViernesdeTesis | 11 de diciembre de 2026, el Semanario Judicial publicó 62 criterios.</p>
+        <h3>Suscríbete al boletín semanal en LinkedIn</h3>
+        <h2>Tesis Resumidas</h2>
+        <p>Registro digital: 2033092 / Tesis: P./J. 263/2026 (12a.)</p>
+        <p>Jurisprudencia Suprema Corte de Justicia de la Nación</p>
+        <p>La UIF puede bloquear cuentas bancarias para cumplir compromisos internacionales.</p>
+        <p>La UIF puede solicitar el bloqueo cuando existan indicios suficientes de actividades ilícitas.</p>
+        <p>Registro digital: 2033106 / Tesis: II.1o.P.3 K (12a.)</p>
+        <p>Tesis Aislada Tribunales Colegiados de Circuito</p>
+        <p>La persona juzgadora debe declarar expresamente cuando utilice inteligencia artificial generativa.</p>
+        <p>Ante la ausencia de regulación específica, se acude a principios éticos de transparencia judicial.</p>
+        <h3>Tesis publicadas</h3>
+        <p>Texto extra que no debe agregarse.</p>
+        """
+        items = sjf.parsear_html_bgbg(
+            sample_html, fecha_post="2026-12-11T15:00:00", post_url="https://bgbg.mx/test/"
+        )
+        self.assertEqual(len(items), 2)
+        j, a = items
+        self.assertEqual(j["registro_digital"], "2033092")
+        self.assertEqual(j["clave_tesis"], "P./J. 263/2026 (12a.)")
+        self.assertEqual(j["tipo_criterio"], "Jurisprudencia")
+        self.assertIn("Suprema Corte", j["instancia"])
+        self.assertIn("UIF puede bloquear", j["rubro"])
+        self.assertIn("indicios suficientes", j["texto"])
+        self.assertEqual(j["fecha_publicacion"], "2026-12-11")
+        self.assertEqual(j["url"], "https://sjf2.scjn.gob.mx/detalle/tesis/2033092")
+
+        self.assertEqual(a["registro_digital"], "2033106")
+        self.assertEqual(a["tipo_criterio"], "Tesis Aislada")
+        self.assertEqual(a["clave_tesis"], "II.1o.P.3 K (12a.)")
+        self.assertNotIn("Texto extra", a["texto"])
+
 
 if __name__ == "__main__":
     unittest.main()
