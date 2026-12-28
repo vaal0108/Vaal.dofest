@@ -1,0 +1,76 @@
+name: Actualizar Jurisprudencias y Tesis (SJF)
+
+on:
+  schedule:
+    # 17:00 UTC (12:00 PM Cancún/Q.Roo) y 21:00 UTC (4:00 PM Cancún/Q.Roo) cada Viernes
+    - cron: '0 17 * * 5'
+    - cron: '0 21 * * 5'
+  push:
+    paths:
+      - 'Entradas_SJF/**'
+  workflow_dispatch:
+    inputs:
+      fecha:
+        description: 'Fecha objetivo YYYY-MM-DD (opcional)'
+        required: false
+        type: string
+      regenerar:
+        description: 'Reemplazar el reporte de ese viernes sin fusionar'
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: actualizar-sjf
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+    - name: Clonar el repositorio
+      uses: actions/checkout@v4
+
+    - name: Configurar Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+
+    - name: Instalar dependencias
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Ejecutar monitor SJF
+      env:
+        GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        TZ: America/Cancun
+        INPUT_FECHA: ${{ github.event.inputs.fecha }}
+        INPUT_REGENERAR: ${{ github.event.inputs.regenerar }}
+      run: |
+        ARGS=""
+        if [ -n "$INPUT_FECHA" ]; then
+          ARGS="$ARGS --fecha $INPUT_FECHA"
+        fi
+        if [ "$INPUT_REGENERAR" = "true" ]; then
+          ARGS="$ARGS --regenerar"
+        fi
+        set +e
+        python sjf_estudiantes.py $ARGS
+        EXIT_CODE=$?
+        set -e
+        if [ $EXIT_CODE -eq 2 ]; then
+          echo "Sin archivos nuevos en Entradas_SJF/. Dashboard sincronizado sin error."
+          exit 0
+        fi
+        exit $EXIT_CODE
+
+    - name: Subir los cambios a GitHub
+      run: |
+        git config --local user.email "action@github.com"
+        git config --local user.name "GitHub Action"
+        git add Resumenes_Semanales index.html
+        git diff --staged --quiet || (git commit -m "Actualizacion semanal de Jurisprudencias y Tesis (SJF)" && git pull --rebase origin main && git push)
